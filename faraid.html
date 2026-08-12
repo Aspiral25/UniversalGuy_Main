@@ -234,7 +234,7 @@
                     </div>
                 </div>
                 <div class="faraid-grid-3">
-                    <div class="faraid-input-group"><label data-key="label-gross">Gross (RM)</label><input type="number" id="grossEstate" placeholder="0" required data-ph="placeholder-gross"></div>
+                    <div class="faraid-input-group"><label data-key="label-gross">Wealth (RM)</label><input type="number" id="grossEstate" placeholder="0" required data-ph="placeholder-gross"></div>
                     <div class="faraid-input-group"><label data-key="label-funeral">Funeral (RM)</label><input type="number" id="funeralExpenses" placeholder="0" value="0" data-ph="placeholder-funeral"></div>
                     <div class="faraid-input-group"><label data-key="label-debts">Debts (RM)</label><input type="number" id="debts" placeholder="0" value="0" data-ph="placeholder-debts"></div>
                 </div>
@@ -326,7 +326,8 @@
             <div id="faraidOutput">
                 <p style="color: #a0aec0; text-align: center; padding: 60px 0; font-style: italic;">
                     <span style="font-size: 3rem; display:block; margin-bottom: 10px;">⚖️</span>
-                    Enter estate details and heirs on the left.<br>The system will automatically apply Al-Hajb (Blocking) rules.
+                    <span data-key="placeholder-line1">Enter estate details and heirs on the left.</span><br>
+                    <span data-key="placeholder-line2">The system will automatically apply Al-Hajb (Blocking) rules.</span>
                 </p>
             </div>
         </div>
@@ -347,16 +348,16 @@
             'title': 'Kalkulator Faraid',
             'subtitle': 'Pengiraan Pengagihan Harta Pusaka Syariah Komprehensif',
             'section-estate': '1. Maklumat Arwah & Harta',
-            'section-primary-heirs': '2. Waris Utama (Pewaris Utama)',
-            'section-substitute-heirs': '3. Waris Ganti (Pewaris Ganti)',
-            'section-siblings': '4. Waris Sisi (Saudara Kandung)',
+            'section-primary-heirs': '2. Waris Utama',
+            'section-substitute-heirs': '3. Waris Ganti',
+            'section-siblings': '4. Waris Sisi',
             'section-extended': '5. Waris Bapa Saudara & Sepupu',
             'section-results': 'Pecahan Pengagihan Faraid',
             'label-gender': 'Jantina Arwah',
             'label-male': 'Lelaki',
             'label-female': 'Perempuan',
-            'label-gross': 'Kasar (RM)',
-            'label-funeral': 'Jenazah (RM)',
+            'label-gross': 'Harta (RM)',
+            'label-funeral': 'Perbelanjaan Jenazah (RM)',
             'label-debts': 'Hutang (RM)',
             'label-mother': 'Ibu',
             'label-father': 'Bapa',
@@ -366,15 +367,15 @@
             'label-daughters': 'Anak Perempuan',
             'label-mat-grandma': 'Nenek Ibu',
             'label-pat-grandma': 'Nenek Bapa',
-            'label-grandfather': 'Nenek Bapa',
+            'label-grandfather': 'Datuk Bapa',
             'label-grandsons': 'Cucu Lelaki',
             'label-granddaughters': 'Cucu Perempuan',
             'label-full-bros': 'Saudara Lelaki Kandung',
             'label-full-sis': 'Saudara Perempuan Kandung',
-            'label-pat-bros': 'Saudara Sepupu Lelaki (Sebapa)',
-            'label-pat-sis': 'Saudara Sepupu Perempuan (Sebapa)',
-            'label-mat-bros': 'Saudara Sepupu Lelaki (Sebapa)',
-            'label-mat-sis': 'Saudara Sepupu Perempuan (Sebapa)',
+            'label-pat-bros': 'Saudara Lelaki Sebapa',
+            'label-pat-sis': 'Saudara Perempuan Sebapa',
+            'label-mat-bros': 'Saudara Lelaki Seibu',
+            'label-mat-sis': 'Saudara Perempuan Seibu',
             'label-nephews': 'Anak Saudara (Lelaki)',
             'label-uncles': 'Pakcik (Lelaki)',
             'blocked-mother': 'Disekat oleh Ibu.',
@@ -383,7 +384,7 @@
             'blocked-son': 'Disekat sepenuhnya oleh kewujudan Anak Lelaki.',
             'blocked-full-sibling': 'Disekat oleh Bapa, Anak Lelaki, atau Cucu Lelaki.',
             'blocked-pat-sibling': 'Disekat oleh Bapa, Anak Lelaki, Cucu Lelaki, atau Saudara Lelaki Kandung.',
-            'blocked-mat-sibling': 'Disekat oleh Bapa, Nenek Bapa, Anak, atau Cucu.',
+            'blocked-mat-sibling': 'Disekat oleh Bapa, Datuk Bapa, Anak, atau Cucu.',
             'blocked-extended': 'Hanya mewarisi jika TIADA lelaki langsung atau saudara kandung wujud.',
             'btn-calculate': 'Kira Pengagihan Faraid',
             'placeholder-gross': '0',
@@ -412,7 +413,7 @@
             'mother': 'Ibu',
             'father': 'Bapa',
             'grandmothers': 'Nenek',
-            'grandfather': 'Nenek Bapa',
+            'grandfather': 'Datuk Bapa',
             'daughters': 'Anak Perempuan',
             'granddaughters': 'Cucu Perempuan',
             'sons': 'Anak Lelaki',
@@ -424,7 +425,7 @@
             'role-fixed': 'Ashabul Furud (Bahagian Tetap)',
             'role-residuary': 'Asabah (Baki)',
             'blocked-by': 'Disekat oleh',
-             'exp-header': 'Cara pengiraan dilakukan..',
+             'exp-header': 'Ringkasan Pengiraan:',
              'exp-step1': 'Langkah 1: Tentukan Harta Bersih (Tirkah)',
             'exp-step1-text': 'Sebelum pengagihan Faraid, harta pusaka kasar sebanyak RM ${gross} perlu ditolak dengan segala tanggungan. Selepas menolak Kos Pengurusan Jenazah (RM ${funeral}) dan Hutang (RM ${debts}), baki Harta Bersih (Tirkah) adalah <strong>RM ${nett}</strong>.',
             'exp-step2': 'Langkah 2: Aplikasi Kaedah Al-Hajb (Halangan)',
@@ -455,7 +456,7 @@
             'label-gender': 'Deceased Gender',
             'label-male': 'Male',
             'label-female': 'Female',
-            'label-gross': 'Gross (RM)',
+            'label-gross': 'Wealth (RM)',
             'label-funeral': 'Funeral (RM)',
             'label-debts': 'Debts (RM)',
             'label-mother': 'Mother (Ibu)',
@@ -609,7 +610,7 @@
         if (name.includes('Mother') || name.includes('Moth') || name.includes('Ibu')) return '👵';
         if (name.includes('Father') || name.includes('Fath') || name.includes('Bapa')) return '👴';
         if (name.includes('Grandm') || (name.includes('Nenek') && !name.includes('Bapa'))) return '👵';
-        if (name.includes('Grandf') || (name.includes('Nenek') && name.includes('Bapa'))) return '👴';
+        if (name.includes('Grandf') || name.includes('Datuk') || (name.includes('Nenek') && name.includes('Bapa'))) return '👴';
         if (name.includes('Son') || name.includes('Bro') || name.includes('Neph') || name.includes('Uncl') || name.includes('Lelaki') || name.includes('Anak Saudara') || name.includes('Pakcik')) return '👦';
         if (name.includes('Daugh') || name.includes('Sis') || name.includes('Perempuan')) return '👧';
         return '👤';
