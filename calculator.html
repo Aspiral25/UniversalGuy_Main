@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Kalkulator Bahan Binaan | Kira & Belajar</title>
     <style>
         * {
@@ -15,7 +15,8 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
             min-height: 100vh;
-            padding: 20px;
+            min-height: 100dvh;
+            padding: clamp(12px, 3vw, 20px);
             line-height: 1.6;
         }
 
@@ -106,8 +107,8 @@
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+            gap: clamp(16px, 3vw, 20px);
         }
 
         .card {
@@ -345,6 +346,162 @@
 
             .material-grid {
                 grid-template-columns: 1fr;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            /* iPad Landscape & Portrait */
+            body {
+                padding: clamp(16px, 3vw, 24px);
+            }
+
+            .container {
+                max-width: 100%;
+            }
+
+            header {
+                padding: clamp(20px, 4vw, 30px);
+                margin-bottom: clamp(20px, 4vw, 25px);
+            }
+
+            header h1 {
+                font-size: clamp(1.8rem, 4vw, 2.2rem);
+            }
+
+            header p {
+                font-size: clamp(1rem, 2vw, 1.1rem);
+            }
+
+            .grid {
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+                gap: clamp(16px, 3vw, 20px);
+            }
+
+            .card {
+                padding: clamp(20px, 4vw, 25px);
+            }
+
+            .card h2 {
+                font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+            }
+
+            .form-group {
+                margin-bottom: clamp(12px, 2.5vw, 15px);
+            }
+
+            label {
+                font-size: clamp(0.85rem, 1.8vw, 0.95rem);
+            }
+
+            input[type="number"] {
+                padding: clamp(12px, 2.5vw, 14px);
+                font-size: 1rem;
+            }
+
+            .btn-group {
+                gap: clamp(8px, 2vw, 12px);
+                margin-top: clamp(12px, 2.5vw, 15px);
+            }
+
+            button {
+                padding: clamp(12px, 2.5vw, 14px);
+                font-size: clamp(0.95rem, 2vw, 1rem);
+            }
+
+            .nav-tabs {
+                gap: clamp(8px, 2vw, 12px);
+                margin-bottom: clamp(20px, 4vw, 25px);
+            }
+
+            .nav-tab {
+                padding: clamp(10px, 2vw, 12px) clamp(16px, 3vw, 20px);
+                font-size: clamp(0.9rem, 2vw, 1rem);
+            }
+
+            .lang-btn {
+                padding: clamp(8px, 2vw, 10px) clamp(14px, 3vw, 16px);
+                font-size: clamp(0.85rem, 1.8vw, 0.9rem);
+            }
+
+            .kofi-btn {
+                padding: clamp(8px, 2vw, 10px) clamp(14px, 3vw, 16px);
+                font-size: clamp(0.8rem, 1.8vw, 0.85rem);
+            }
+
+            .material-grid {
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+                gap: clamp(12px, 2.5vw, 15px);
+            }
+
+            .material-card {
+                padding: clamp(12px, 2.5vw, 15px);
+            }
+
+            .material-card h4 {
+                font-size: clamp(0.9rem, 1.8vw, 0.95rem);
+            }
+
+            .material-card p {
+                font-size: clamp(0.8rem, 1.6vw, 0.85rem);
+            }
+
+            .info-panel {
+                padding: clamp(12px, 2.5vw, 15px);
+            }
+
+            .info-panel h4 {
+                font-size: clamp(0.9rem, 1.8vw, 0.95rem);
+            }
+
+            .formula {
+                padding: clamp(8px, 2vw, 10px) clamp(12px, 2.5vw, 15px);
+                font-size: clamp(0.85rem, 1.8vw, 0.9rem);
+            }
+
+            .note {
+                padding: clamp(8px, 2vw, 10px) clamp(10px, 2vw, 12px);
+                font-size: clamp(0.8rem, 1.6vw, 0.85rem);
+            }
+
+            .result-box {
+                padding: clamp(12px, 2.5vw, 15px);
+                font-size: clamp(0.85rem, 1.8vw, 0.9rem);
+                min-height: 120px;
+            }
+
+            .step {
+                gap: clamp(8px, 2vw, 12px);
+            }
+
+            .step-number {
+                min-width: clamp(26px, 5vw, 28px);
+                height: clamp(26px, 5vw, 28px);
+                font-size: clamp(0.8rem, 1.8vw, 0.85rem);
+            }
+
+            .step-content p {
+                font-size: clamp(0.85rem, 1.8vw, 0.9rem);
+            }
+
+            footer {
+                margin-top: clamp(20px, 4vw, 30px);
+                padding: clamp(16px, 3vw, 20px);
+                font-size: clamp(0.85rem, 1.8vw, 0.9rem);
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) and (orientation: portrait) {
+            /* iPad Portrait specific */
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .card {
+                padding: 20px;
             }
         }
 

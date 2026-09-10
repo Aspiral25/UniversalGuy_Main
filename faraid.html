@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Comprehensive Faraid Calculator</title>
     <script src="https://cdn.jsdelivr.net/npm/fraction.js@4.3.4/fraction.min.js"></script>
     
@@ -21,10 +21,11 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: var(--faraid-bg);
             color: var(--faraid-text);
-            padding: 20px;
+            padding: clamp(12px, 3vw, 20px);
             box-sizing: border-box;
             border-radius: 12px;
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             flex-direction: column;
         }
@@ -51,8 +52,8 @@
 
         .faraid-container {
             display: grid;
-            grid-template-columns: 400px 1fr;
-            gap: 24px;
+            grid-template-columns: minmax(320px, 400px) 1fr;
+            gap: clamp(16px, 3vw, 24px);
             align-items: start;
             flex-grow: 1;
         }
@@ -77,17 +78,25 @@
         }
 
         .faraid-input-group { margin-bottom: 12px; }
-        .faraid-input-group label { display: block; margin-bottom: 4px; font-weight: 600; font-size: 0.85em; }
+        .faraid-input-group label { display: block; margin-bottom: 4px; font-weight: 600; font-size: 0.9em; }
         .faraid-input-group input[type="number"], .faraid-input-group select {
-            width: 100%; padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; font-size: 0.95em;
+            width: 100%; padding: 12px; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; font-size: 1rem;
         }
 
-        .faraid-radio-group { display: flex; gap: 15px; margin-top: 5px; margin-bottom: 15px; font-size: 0.9em; }
+        .faraid-radio-group { display: flex; gap: 15px; margin-top: 5px; margin-bottom: 15px; font-size: 1em; }
         .faraid-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
         .faraid-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
 
         .faraid-checkbox-label {
-            display: flex; align-items: center; gap: 8px; font-size: 0.85em; font-weight: 500; cursor: pointer;
+            display: flex; align-items: center; gap: 10px; font-size: 0.95em; font-weight: 500; cursor: pointer; padding: 8px 0;
+        }
+
+        .faraid-checkbox-label input[type="checkbox"],
+        .faraid-radio-group input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--faraid-primary);
+            flex-shrink: 0;
         }
 
         /* Blocking Styles */
@@ -99,16 +108,17 @@
 
         .faraid-btn {
             background-color: var(--faraid-primary); color: white; border: none; border-radius: 8px;
-            padding: 14px; width: 100%; font-size: 1.05em; cursor: pointer; font-weight: 700; margin-top: 20px;
+            padding: 16px; width: 100%; font-size: 1.05em; cursor: pointer; font-weight: 700; margin-top: 20px;
+            min-height: 48px;
         }
         .faraid-btn:hover { background-color: #285e61; }
 
         /* Tree Styles */
-        .faraid-tree-container { display: flex; align-items: center; justify-content: center; gap: 30px; min-width: 600px; padding: 20px 0; }
+        .faraid-tree-container { display: flex; align-items: center; justify-content: center; gap: clamp(16px, 3vw, 30px); min-width: 0; width: 100%; padding: 20px 0; flex-wrap: wrap; }
         .faraid-tree-column { display: flex; flex-direction: column; gap: 12px; position: relative; }
         .faraid-heir-card {
             display: flex; align-items: center; background: #fff; border: 1px solid var(--faraid-border);
-            border-radius: 10px; padding: 10px 10px; width: 200px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); position: relative; z-index: 2;
+            border-radius: 10px; padding: 10px 12px; width: 100%; max-width: 200px; min-width: 160px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); position: relative; z-index: 2;
         }
         .faraid-avatar {
             width: 36px; height: 36px; background: var(--faraid-primary-light); border-radius: 50%;
@@ -169,13 +179,201 @@
             text-decoration: underline;
         }
 
-@media (max-width: 1024px) {
-             .faraid-container { grid-template-columns: 1fr; }
-             .faraid-tree-container { flex-direction: column; }
-             .faraid-tree-svg { display: none; }
-         }
+        @media (min-width: 769px) and (max-width: 1024px) {
+            /* iPad Landscape & Portrait */
+            .faraid-wrapper {
+                padding: clamp(16px, 3vw, 24px);
+                border-radius: 0;
+            }
 
-         [data-theme="dark"] .faraid-wrapper {
+            .faraid-header {
+                margin-bottom: clamp(20px, 4vw, 30px);
+            }
+
+            .faraid-header h1 {
+                font-size: clamp(1.5rem, 3vw, 1.8rem);
+            }
+
+            .faraid-header p {
+                font-size: clamp(0.9rem, 2vw, 1rem);
+            }
+
+            .lang-btn {
+                padding: clamp(10px, 2vw, 12px) clamp(16px, 3vw, 20px);
+                font-size: clamp(0.85rem, 1.8vw, 0.95rem);
+            }
+
+            .faraid-container {
+                grid-template-columns: minmax(300px, 380px) 1fr;
+                gap: clamp(16px, 3vw, 20px);
+            }
+
+            .faraid-card {
+                padding: clamp(16px, 3vw, 24px);
+            }
+
+            .faraid-section-title {
+                font-size: clamp(1rem, 2vw, 1.05em);
+                margin-top: clamp(20px, 3vw, 25px);
+                margin-bottom: clamp(12px, 2.5vw, 15px);
+            }
+
+            .faraid-input-group {
+                margin-bottom: clamp(10px, 2vw, 12px);
+            }
+
+            .faraid-input-group label {
+                font-size: clamp(0.85rem, 1.8vw, 0.9rem);
+            }
+
+            .faraid-input-group input[type="number"],
+            .faraid-input-group select {
+                padding: clamp(12px, 2.5vw, 14px);
+                font-size: 1rem;
+            }
+
+            .faraid-radio-group {
+                font-size: clamp(0.9rem, 1.8vw, 1em);
+                gap: clamp(10px, 2vw, 15px);
+            }
+
+            .faraid-checkbox-label {
+                font-size: clamp(0.9rem, 1.8vw, 0.95em);
+                padding: clamp(8px, 1.5vw, 10px) 0;
+            }
+
+            .faraid-checkbox-label input[type="checkbox"],
+            .faraid-radio-group input[type="radio"] {
+                width: clamp(20px, 4vw, 22px);
+                height: clamp(20px, 4vw, 22px);
+            }
+
+            .faraid-grid-2,
+            .faraid-grid-3 {
+                gap: clamp(10px, 2vw, 12px);
+            }
+
+            .heir-group-container {
+                padding: clamp(8px, 2vw, 10px);
+                margin-bottom: clamp(10px, 2vw, 12px);
+            }
+
+            .faraid-block-msg {
+                font-size: clamp(0.7rem, 1.5vw, 0.75em);
+            }
+
+            .faraid-btn {
+                padding: clamp(14px, 3vw, 16px);
+                font-size: clamp(1rem, 2vw, 1.05em);
+                margin-top: clamp(16px, 3vw, 20px);
+            }
+
+            .faraid-tree-container {
+                gap: clamp(16px, 3vw, 24px);
+            }
+
+            .faraid-heir-card {
+                padding: clamp(10px, 2vw, 12px);
+                min-width: clamp(150px, 30vw, 180px);
+                max-width: clamp(180px, 35vw, 200px);
+            }
+
+            .faraid-avatar {
+                width: clamp(32px, 6vw, 36px);
+                height: clamp(32px, 6vw, 36px);
+                font-size: clamp(1rem, 2vw, 1.1rem);
+            }
+
+            .faraid-heir-role {
+                font-size: clamp(0.8rem, 1.8vw, 0.85rem);
+            }
+
+            .faraid-heir-fraction {
+                font-size: clamp(0.75rem, 1.6vw, 0.8rem);
+            }
+
+            .faraid-heir-value {
+                font-size: clamp(0.9rem, 2vw, 0.95rem);
+            }
+
+            .faraid-estate-node {
+                padding: clamp(16px, 3vw, 20px);
+                width: clamp(90px, 18vw, 100px);
+            }
+
+            .faraid-estate-node .faraid-icon {
+                font-size: clamp(1.5rem, 3vw, 2rem);
+            }
+
+            .faraid-estate-node .faraid-label {
+                font-size: clamp(0.75rem, 1.6vw, 0.8rem);
+            }
+
+            .faraid-estate-node .faraid-value {
+                font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+            }
+
+            .faraid-explanation {
+                padding: clamp(16px, 3vw, 20px);
+                font-size: clamp(0.85rem, 1.8vw, 0.9em);
+                margin-top: clamp(20px, 4vw, 30px);
+            }
+
+            .faraid-explanation h4 {
+                font-size: clamp(1rem, 2vw, 1.1em);
+            }
+
+            .faraid-footer {
+                margin-top: clamp(30px, 5vw, 40px);
+                font-size: clamp(0.8rem, 1.8vw, 0.85em);
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) and (orientation: portrait) {
+            /* iPad Portrait specific */
+            .faraid-container {
+                grid-template-columns: 1fr;
+            }
+
+            .faraid-card:first-child {
+                max-height: 50vh;
+                overflow-y: auto;
+            }
+
+            .faraid-tree-container {
+                flex-direction: column;
+            }
+
+            .faraid-tree-svg {
+                display: none;
+            }
+
+            .faraid-heir-card {
+                max-width: 100%;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .faraid-container {
+                grid-template-columns: 1fr;
+            }
+
+            .faraid-tree-container {
+                flex-direction: column;
+            }
+
+            .faraid-tree-svg {
+                display: none;
+            }
+
+            .faraid-heir-card {
+                max-width: 100%;
+                width: 100%;
+            }
+        }
+
+        [data-theme="dark"] .faraid-wrapper {
              --faraid-bg: #0a2540;
              --faraid-card-bg: #0f1a2e;
              --faraid-text: #e6e6e6;
@@ -223,7 +421,7 @@
 
     <div class="faraid-container">
         <!-- LEFT PANEL: Inputs -->
-        <div class="faraid-card" style="max-height: 270vh; overflow-y: auto;">
+        <div class="faraid-card" style="max-height: calc(100vh - 160px); max-height: calc(100dvh - 160px); overflow-y: auto;">
             <form id="faraidForm">
                 <h3 class="faraid-section-title" data-key="section-estate">1. Deceased Details & Estate</h3>
                 <div class="faraid-input-group">

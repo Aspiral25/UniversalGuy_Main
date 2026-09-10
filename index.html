@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Wafi Dev Hub - A central portfolio showcasing construction calculators, Islamic inheritance tools, and web demos. Browse documentation and live apps.">
   <meta name="theme-color" content="#635bff">
   <title>Wafi Dev Hub</title>
@@ -826,7 +826,23 @@
       }
     }
 
+    @media (min-width: 769px) and (max-width: 1024px) and (orientation: portrait) {
+      /* iPad Portrait specific adjustments */
+      .sidebar {
+        width: 180px;
+      }
+
+      .main-content {
+        margin-left: 180px;
+      }
+
+      .topnav-links a {
+        font-size: 0.75rem;
+      }
+    }
+
     @media (min-width: 769px) and (max-width: 1024px) {
+      /* iPad Landscape & small tablets */
       .topnav {
         padding: 0 16px;
         gap: 12px;
@@ -853,6 +869,55 @@
       .topnav-links .cta-btn svg {
         width: 16px;
         height: 16px;
+      }
+
+      .sidebar {
+        width: 200px;
+      }
+
+      .main-content {
+        margin-left: 200px;
+      }
+
+      .content-area {
+        padding: clamp(12px, 2.5vw, 20px) clamp(12px, 2.5vw, 24px);
+      }
+
+      .tab-btn {
+        padding: clamp(10px, 2vw, 14px) clamp(10px, 2vw, 16px);
+        font-size: clamp(0.75rem, 1.8vw, 0.9rem);
+      }
+
+      .home-hero h2 {
+        font-size: clamp(1.3rem, 3vw, 1.8rem);
+      }
+
+      .projects-grid {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+        gap: clamp(10px, 2vw, 20px);
+      }
+
+      .project-card {
+        padding: clamp(14px, 3vw, 24px);
+      }
+
+      .sidebar-nav {
+        padding: clamp(10px, 2.5vw, 16px) clamp(6px, 1.5vw, 12px);
+      }
+
+      .nav-item {
+        padding: clamp(8px, 2vw, 10px) clamp(8px, 2vw, 12px);
+        font-size: clamp(0.8rem, 1.8vw, 0.9rem);
+      }
+
+      .nav-section-header {
+        padding: clamp(6px, 1.5vw, 8px) clamp(8px, 2vw, 12px);
+        font-size: clamp(0.7rem, 1.5vw, 0.8rem);
+      }
+
+      .coffee-btn {
+        padding: clamp(8px, 2vw, 10px) clamp(10px, 2.5vw, 14px);
+        font-size: clamp(0.7rem, 1.6vw, 0.85rem);
       }
     }
 
@@ -1571,3 +1636,6 @@
   </script>
 </body>
 </html>
+
+
+
