@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Wafi Dev Hub - Interactive Family Tree viewer">
+  <title>Family Tree | Wafi Dev Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-light: #f0fdfa;
+      --text-primary: #0a2540;
+      --text-secondary: #425466;
+      --text-tertiary: #697386;
+      --bg-primary: #ffffff;
+      --bg-secondary: #f6f8fa;
+      --bg-sidebar: #f6f8fa;
+      --border-color: #e3e8ee;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --transition: 0.2s ease;
+      --sidebar-width: 230px;
+      --topnav-height: 70px;
+      --node-male: #dbeafe;
+      --node-male-border: #3b82f6;
+      --node-female: #fce7f3;
+      --node-female-border: #ec4899;
+      --node-union: #fef3c7;
+      --node-union-border: #d97706;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background: var(--bg-primary);
+      overflow: hidden;
+    }
+
+    .app-container {
+      display: flex;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      padding-top: calc(10px + env(safe-area-inset-top));
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .toolbar input[type="text"] {
+      flex: 1 1 160px;
+      min-width: 0;
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .toolbar input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+
+    .toolbar button {
+      flex: 1 1 auto;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .toolbar button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-left: auto;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 2px solid;
+    }
+
+    .legend-swatch.male { background: var(--node-male); border-color: var(--node-male-border); }
+    .legend-swatch.female { background: var(--node-female); border-color: var(--node-female-border); }
+
+    .tree-container {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--bg-primary);
+      position: relative;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .tree-container:active { cursor: grabbing; }
+
+    .tree-container svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .node { cursor: pointer; }
+    .node-person rect { transition: all var(--transition); }
+    .node-person:hover rect { filter: brightness(0.95); }
+    .link { fill: none; stroke: var(--border-color); stroke-width: 2px; transition: stroke var(--transition); }
+    .link.highlight { stroke: var(--accent); stroke-width: 3px; }
+    .node-label { font-size: 11px; font-weight: 600; fill: var(--text-primary); pointer-events: none; }
+    .node-sublabel { font-size: 9px; fill: var(--text-tertiary); pointer-events: none; }
+    .node-avatar { pointer-events: none; }
+    .node-flag { font-size: 12px; pointer-events: none; }
+
+    .tooltip {
+      position: absolute;
+      padding: 10px 14px;
+      background: var(--text-primary);
+      color: #fff;
+      font-size: 0.8rem;
+      border-radius: 6px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      max-width: min(240px, calc(100vw - 24px));
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      z-index: 10;
+    }
+
+    .tooltip.visible { opacity: 1; transform: translateY(0); }
+    .tooltip-title { font-weight: 600; margin-bottom: 4px; }
+    .tooltip-detail { color: rgba(255,255,255,0.85); font-size: 0.75rem; line-height: 1.4; }
+
+    .controls {
+      position: absolute;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      right: calc(16px + env(safe-area-inset-right));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 5;
+    }
+
+    .controls button {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+      transition: all var(--transition);
+      touch-action: manipulation;
+    }
+
+    .controls button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .empty-state {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--text-tertiary);
+      font-size: 0.95rem;
+    }
+
+    .error-state {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #dc2626;
+      font-size: 0.95rem;
+      padding: 24px;
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .toolbar { padding-left: 12px; padding-right: 12px; gap: 6px; }
+      .toolbar button { flex: 1 1 calc(50% - 3px); padding: 8px 6px; }
+      .legend { display: none; }
+      .node-label { font-size: 10px; }
+      .node-sublabel { font-size: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="main-content">
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="Search by name..." autocomplete="off">
+        <button id="resetZoomBtn" title="Reset view">⟲ Reset View</button>
+        <button id="expandAllBtn" title="Expand all">⊕ Expand All</button>
+        <button id="collapseAllBtn" title="Collapse all">⊖ Collapse All</button>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-swatch male"></span> Male</div>
+          <div class="legend-item"><span class="legend-swatch female"></span> Female</div>
+        </div>
+      </div>
+      <div class="tree-container" id="treeContainer">
+        <div class="empty-state" id="emptyState">Loading family tree data…</div>
+        <div class="error-state" id="errorState"></div>
+        <div class="controls">
+          <button id="zoomInBtn" title="Zoom in" aria-label="Zoom in">+</button>
+          <button id="zoomOutBtn" title="Zoom out" aria-label="Zoom out">−</button>
+        </div>
+        <div class="tooltip" id="tooltip"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3-dag@1.2.2/dist/d3-dag.iife.min.js"></script>
+  <script>
+    (function () {
+      const container = document.getElementById('treeContainer');
+      const tooltip = document.getElementById('tooltip');
+      const searchInput = document.getElementById('searchInput');
+      const emptyState = document.getElementById('emptyState');
+      const errorState = document.getElementById('errorState');
+
+      let data = null;
+      let root = null;
+      let svg = null;
+      let zoom = null;
+      let width = 0;
+      let height = 0;
+
+      const nodeWidth = 150;
+      const nodeHeight = 60;
+      const unionWidth = 150;
+      const unionHeight = 50;
+      const nodeRadius = 8;
+      const avatarSize = 28;
+
+      function initials(name) {
+        if (!name) return '?';
+        const parts = name.trim().split(/\s+/);
+        return parts.map(p => p[0]).slice(0, 2).join('').toUpperCase();
+      }
+
+      function lifespan(dob, dod) {
+        if (!dob && !dod) return '';
+        const b = dob ? new Date(dob).getFullYear() : '?';
+        const d = dod ? new Date(dod).getFullYear() : '';
+        return d ? `${b} – ${d}` : `${b} – present`;
+      }
+
+      function nodeWidthActual(d) {
+        if (d.data.type === 'couple') {
+          return nodeWidth * 2 + 20;
+        }
+        return nodeWidth;
+      }
+      
+      function nodeLeftEdge(d) {
+        if (d.data.type === 'couple') {
+          return d.x - nodeWidth / 2;
+        }
+        return d.x - nodeWidthActual(d) / 2;
+      }
+      
+      function nodeRightEdge(d) {
+        if (d.data.type === 'couple') {
+          return d.x + nodeWidth / 2 + nodeWidth + 20;
+        }
+        return d.x + nodeWidthActual(d) / 2;
+      }
+      
+      function visualCenterX(d) {
+        if (d.data.type === 'couple' && d.data.spouse) {
+          return d.x + (nodeWidth + 20) / 2;
+        }
+        return d.x;
+      }
+      
+      function getAllDescendants(node) {
+        const result = [];
+        const traverse = (n) => {
+          if (n.data.type !== 'root') result.push(n);
+          if (n.children) n.children.forEach(traverse);
+          if (n._children) n._children.forEach(traverse);
+        };
+        traverse(node);
+        return result;
+      }
+      
+      function shiftSubtree(node, dx) {
+        node.x += dx;
+        if (node.children) node.children.forEach(c => shiftSubtree(c, dx));
+        if (node._children) node._children.forEach(c => shiftSubtree(c, dx));
+      }
+
+      function showError(msg) {
+        emptyState.style.display = 'none';
+        errorState.style.display = 'flex';
+        errorState.textContent = msg;
+      }
+
+      function loadData() {
+        console.log('Loading familytree-data.json...');
+        fetch('familytree-data.json?t=' + Date.now())
+          .then(res => {
+            console.log('Fetch response:', res.status, res.statusText);
+            if (!res.ok) throw new Error('Failed to load familytree-data.json');
+            return res.json();
+          })
+          .then(json => {
+            console.log('Data loaded:', Object.keys(json.persons).length, 'persons,', Object.keys(json.unions).length, 'unions');
+            data = json;
+            init();
+          })
+          .catch(err => showError('Error loading data: ' + err.message));
+      }
+
+      function buildTree() {
+        const childOfUnion = new Set();
+        Object.values(data.unions).forEach(u => {
+          (u.children || []).forEach(id => childOfUnion.add(id));
+        });
+
+        const rootPersons = Object.values(data.persons).filter(p => !childOfUnion.has(p.id));
+        const used = new Set();
+        const roots = [];
+        const multiMarriedPersons = new Set();
+
+        // Find persons with multiple marriages
+        Object.values(data.persons).forEach(p => {
+          const marriageCount = Object.values(data.unions).filter(u =>
+            (u.partners || []).includes(p.id)
+          ).length;
+          if (marriageCount > 1) {
+            multiMarriedPersons.add(p.id);
+          }
+        });
+
+        const buildFamily = (personId, isMarriageRoot = false) => {
+          const person = data.persons[personId];
+          if (!person) return null;
+          
+          if (!isMarriageRoot && used.has(personId)) return null;
+          if (!isMarriageRoot) used.add(personId);
+
+          const marriageUnions = Object.values(data.unions).filter(u =>
+            (u.partners || []).includes(personId)
+          );
+
+          if (marriageUnions.length === 0) {
+            return { id: personId, type: 'person', data: person };
+          }
+
+          if (marriageUnions.length === 1) {
+            const union = marriageUnions[0];
+            const spouseId = (union.partners || []).find(id => id !== personId);
+            const spouse = data.persons[spouseId];
+            if (spouse && !used.has(spouseId)) {
+              used.add(spouseId);
+            }
+
+            const childNodes = (union.children || [])
+              .map(childId => buildFamily(childId))
+              .filter(Boolean);
+
+            return {
+              id: union.id,
+              type: 'couple',
+              data: union,
+              person: { id: personId, type: 'person', data: person },
+              spouse: spouse ? { id: spouseId, type: 'person', data: spouse } : null,
+              children: childNodes
+            };
+          }
+
+          // For multiple marriages: person node with multiple couple children
+          const multiMarriedPerson = { ...person, isMultiMarried: true };
+          
+          const coupleChildren = marriageUnions.map((union, index) => {
+            const spouseId = (union.partners || []).find(id => id !== personId);
+            const spouse = data.persons[spouseId];
+            if (spouse && !used.has(spouseId)) {
+              used.add(spouseId);
+            }
+
+            const childNodes = (union.children || [])
+              .map(childId => buildFamily(childId))
+              .filter(Boolean);
+
+            return {
+              id: union.id,
+              type: 'couple',
+              data: union,
+              person: { id: personId, type: 'person', data: multiMarriedPerson },
+              spouse: spouse ? { id: spouseId, type: 'person', data: spouse } : null,
+              children: childNodes,
+              marriageIndex: index
+            };
+          });
+
+          return {
+            id: personId,
+            type: 'person',
+            data: multiMarriedPerson,
+            children: coupleChildren
+          };
+        };
+
+        rootPersons.forEach(p => {
+          const node = buildFamily(p.id);
+          if (node) roots.push(node);
+        });
+
+        return { id: 'root', type: 'root', children: roots };
+      }
+
+      function init() {
+        console.log('init() called');
+        const rect = container.getBoundingClientRect();
+        width = rect.width;
+        height = rect.height;
+        console.log('Container size:', width, 'x', height);
+
+        emptyState.style.display = 'none';
+        errorState.style.display = 'none';
+
+        try {
+          const treeData = buildTree();
+          root = d3.hierarchy(treeData);
+          d3.tree().nodeSize([nodeWidth + 80, nodeHeight + 80])(root);
+          
+          // Debug: log initial positions
+          console.log('=== INITIAL POSITIONS (after d3.tree) ===');
+          root.descendants().forEach(d => {
+            if (d.data.type !== 'root') {
+              const name = d.data.data?.name || d.data.id;
+              console.log(`${name} (${d.data.type}): x=${d.x.toFixed(1)}, y=${d.y.toFixed(1)}, depth=${d.depth}`);
+            }
+          });
+          
+          fixOverlaps(root);
+          stackUnmarriedChildren(root);
+          
+          // Debug: log final positions
+          console.log('=== FINAL POSITIONS (after fixOverlaps) ===');
+          root.descendants().forEach(d => {
+            if (d.data.type !== 'root') {
+              const name = d.data.data?.name || d.data.id;
+              console.log(`${name} (${d.data.type}): x=${d.x.toFixed(1)}, y=${d.y.toFixed(1)}, depth=${d.depth}, isMultiMarried=${d.data.isMultiMarried}`);
+            }
+          });
+          
+          console.log('Tree layout complete:', root.descendants().length, 'nodes');
+        } catch (e) {
+          showError('Layout error: ' + e.message);
+          console.error(e);
+          return;
+        }
+
+        draw();
+        setupInteractions();
+      }
+function fixOverlaps(root) {
+          const minGap = 30;
+          
+          function nodeWidthActual(d) {
+            if (d.data.type === 'couple') {
+              return nodeWidth * 2 + 20;
+            }
+            return nodeWidth;
+          }
+          
+          function nodeLeftEdge(d) {
+            if (d.data.type === 'couple') {
+              return d.x - nodeWidth / 2;
+            }
+            return d.x - nodeWidthActual(d) / 2;
+          }
+          
+          function nodeRightEdge(d) {
+            if (d.data.type === 'couple') {
+              return d.x + nodeWidth / 2 + nodeWidth + 20;
+            }
+            return d.x + nodeWidthActual(d) / 2;
+          }
+          
+          function visualCenterX(d) {
+            if (d.data.type === 'couple' && d.data.spouse) {
+              if (d.data.person?.data?.isMultiMarried) {
+                const marriageIndex = d.data.marriageIndex || 0;
+                if (marriageIndex === 0) {
+                  return d.x; // first marriage spouse rendered at offset 0
+                } else {
+                  return d.x + nodeWidth + 20; // second marriage spouse rendered at offset nodeWidth+20
+                }
+              }
+              return d.x + (nodeWidth + 20) / 2;
+            }
+            return d.x;
+          }
+          
+          function shiftSubtree(node, dx) {
+            node.x += dx;
+            if (node.children) node.children.forEach(c => shiftSubtree(c, dx));
+            if (node._children) node._children.forEach(c => shiftSubtree(c, dx));
+          }
+          
+          // Step 1: Center children under each parent's VISUAL center
+          root.each(d => {
+            if ((d.data.type !== 'couple' && d.data.type !== 'person') || !d.children || d.children.length === 0) return;
+            if (d.data.isMultiMarried) return; // Don't re-center multi-marriage children
+            
+            const parentCenterX = visualCenterX(d);
+            const childXs = d.children.map(c => c.x);
+            const firstChildX = childXs[0];
+            const lastChildX = childXs[childXs.length - 1];
+            const childrenCenterX = (firstChildX + lastChildX) / 2;
+            
+            const dx = parentCenterX - childrenCenterX;
+            d.children.forEach(child => shiftSubtree(child, dx));
+          });
+          
+          // Step 2: Apply xOffset from union settings
+          root.each(d => {
+            if (d.data.type !== 'couple') return;
+            
+            const unionId = d.data.id;
+            const union = data.unions[unionId];
+            if (!union) return;
+            
+            const xOffset = union.xOffset || 0;
+            if (xOffset !== 0) {
+              shiftSubtree(d, xOffset);
+            }
+          });
+          
+          // Step 2b: Position multi-marriage spouses to left/right of the person (same row)
+          root.each(d => {
+            if (d.data.type !== 'person' || !d.data.isMultiMarried || !d.children) return;
+            
+            const personCenterX = d.x;
+            const personY = d.y;
+            
+            d.children.forEach((coupleChild, index) => {
+              if (coupleChild.data.type !== 'couple') return;
+              
+              // Align only the couple node Y to person's Y level
+              coupleChild.y = personY;
+              
+              let targetCoupleX;
+              if (index === 0) {
+                targetCoupleX = personCenterX - nodeWidth - 20;
+              } else {
+                targetCoupleX = personCenterX;
+              }
+              
+              const dx = targetCoupleX - coupleChild.x;
+              shiftSubtree(coupleChild, dx);
+            });
+            
+            // Debug: log positions after alignment
+            console.log('After multi-marriage alignment:');
+            console.log(`Marni (${d.data.data.name}): x=${d.x}, y=${d.y}`);
+            d.children.forEach((c, i) => {
+              if (c.data.type === 'couple') {
+                const spouseName = c.data.spouse?.data?.name || 'unknown';
+                console.log(`  Marriage ${i} (${spouseName}): x=${c.x}, y=${c.y}`);
+              }
+            });
+          });
+          
+          // Step 3: Re-center children after offset applied
+          root.each(d => {
+            if ((d.data.type !== 'couple' && d.data.type !== 'person') || !d.children || d.children.length === 0) return;
+            if (d.data.isMultiMarried) return; // Don't re-center multi-marriage children
+            
+            const parentCenterX = visualCenterX(d);
+            const childXs = d.children.map(c => c.x);
+            const firstChildX = childXs[0];
+            const lastChildX = childXs[childXs.length - 1];
+            const childrenCenterX = (firstChildX + lastChildX) / 2;
+            
+            const dx = parentCenterX - childrenCenterX;
+            d.children.forEach(child => shiftSubtree(child, dx));
+          });
+          
+          // Step 4: Resolve overlaps - push right sibling rightward
+          root.each(d => {
+            if ((d.data.type !== 'couple' && d.data.type !== 'person') || !d.parent || d.parent.data.type === 'root') return;
+            
+            const parent = d.parent;
+            const siblings = parent.children.slice().sort((a, b) => a.x - b.x);
+            const idx = siblings.indexOf(d);
+            if (idx >= siblings.length - 1) return;
+            
+            const rightSibling = siblings[idx + 1];
+            const leftRight = nodeRightEdge(d);
+            const rightLeft = nodeLeftEdge(rightSibling);
+            const currentGap = rightLeft - leftRight;
+            
+            if (currentGap < minGap) {
+              const shift = minGap - currentGap;
+              shiftSubtree(rightSibling, shift);
+            }
+          });
+          
+          // Step 5: Re-center all children after overlap resolution
+          root.each(d => {
+            if ((d.data.type !== 'couple' && d.data.type !== 'person') || !d.children || d.children.length === 0) return;
+            if (d.data.isMultiMarried) return; // Don't re-center multi-marriage children
+            
+            const parentCenterX = visualCenterX(d);
+            const childXs = d.children.map(c => c.x);
+            const childrenCenterX = (childXs[0] + childXs[childXs.length - 1]) / 2;
+            
+            const dx = parentCenterX - childrenCenterX;
+            d.children.forEach(child => shiftSubtree(child, dx));
+          });
+        }
+        
+        function stackUnmarriedChildren(root) {
+          root.each(d => {
+            if (d.data.type !== 'couple' || !d.children || d.children.length === 0) return;
+            
+            // Find unmarried children (person nodes without spouse AND without their own children)
+            const unmarriedChildren = d.children.filter(c => {
+              if (c.data.type !== 'person') return false;
+              // Skip if this person has children of their own (multi-marriage)
+              if (c.children && c.children.length > 0) return false;
+              return true;
+            });
+            
+            if (unmarriedChildren.length < 2) return; // Only stack if 2+ unmarried children
+            
+            // Check if ALL children are unmarried
+            if (d.children.length !== unmarriedChildren.length) return;
+            
+            // Sort by current y position to maintain order
+            unmarriedChildren.sort((a, b) => a.y - b.y);
+            
+            // Calculate stack position (parent's visual center x)
+            const parentCenterX = visualCenterX(d);
+            const parentBottomY = d.y + nodeHeight / 2;
+            
+            // Stack unmarried children vertically
+            let currentY = parentBottomY + nodeHeight / 2 + 15;
+            unmarriedChildren.forEach((child, i) => {
+              child.x = parentCenterX;
+              child.y = currentY + nodeHeight / 2;
+              child._stackIndex = i;
+              child._stackTotal = unmarriedChildren.length;
+              currentY += nodeHeight + 8; // Small gap between stacked children
+            });
+          });
+        }
+       
+       function renderPersonNode(parentEl, person, offsetX, offsetY) {
+        const el = parentEl;
+        const sexColor = person.sex === 'F' ? 'var(--node-female)' : 'var(--node-male)';
+        const sexBorder = person.sex === 'F' ? 'var(--node-female-border)' : 'var(--node-male-border)';
+
+        el.append('rect')
+          .attr('x', offsetX)
+          .attr('y', offsetY)
+          .attr('width', nodeWidth)
+          .attr('height', nodeHeight)
+          .attr('rx', nodeRadius)
+          .attr('fill', sexColor)
+          .attr('stroke', sexBorder)
+          .attr('stroke-width', 2);
+
+        el.append('text')
+          .attr('x', offsetX + avatarSize + 10)
+          .attr('y', offsetY + 22)
+          .attr('class', 'node-label')
+          .text(person.name || '');
+
+        if (person.dob || person.dod) {
+          el.append('text')
+            .attr('x', offsetX + avatarSize + 10)
+            .attr('y', offsetY + 36)
+            .attr('class', 'node-sublabel')
+            .text(lifespan(person.dob, person.dod));
+        }
+
+        if (person.flag) {
+          el.append('text')
+            .attr('x', offsetX + nodeWidth - 8)
+            .attr('y', offsetY + 20)
+            .attr('text-anchor', 'end')
+            .attr('class', 'node-flag')
+            .text(person.flag);
+        }
+
+        if (person.avatar) {
+          el.append('image')
+            .attr('href', person.avatar)
+            .attr('x', offsetX + 10)
+            .attr('y', offsetY + 10)
+            .attr('width', avatarSize)
+            .attr('height', avatarSize)
+            .attr('clip-path', 'circle(16px)')
+            .attr('class', 'node-avatar');
+        } else {
+          el.append('circle')
+            .attr('cx', offsetX + 10 + avatarSize / 2)
+            .attr('cy', offsetY + 10 + avatarSize / 2)
+            .attr('r', avatarSize / 2)
+            .attr('fill', '#fff')
+            .attr('stroke', sexBorder)
+            .attr('stroke-width', 1.5)
+            .attr('class', 'node-avatar');
+
+          el.append('text')
+            .attr('x', offsetX + 10 + avatarSize / 2)
+            .attr('y', offsetY + 10 + avatarSize / 2 + 4)
+            .attr('text-anchor', 'middle')
+            .attr('font-size', '12px')
+            .attr('font-weight', '600')
+            .attr('fill', sexBorder)
+            .attr('class', 'node-avatar')
+            .text(initials(person.name));
+        }
+
+        if (person.birthPlace) {
+          el.append('text')
+            .attr('x', offsetX + avatarSize + 10)
+            .attr('y', offsetY + 48)
+            .attr('class', 'node-sublabel')
+            .text(person.birthPlace);
+        }
+      }
+
+      function draw() {
+        console.log('draw() called');
+        if (svg) { svg.remove(); }
+
+        svg = d3.select(container)
+          .append('svg')
+          .attr('viewBox', [0, 0, width, height]);
+        console.log('SVG created');
+
+        zoom = d3.zoom()
+          .scaleExtent([0.1, 4])
+          .on('zoom', (event) => {
+            svg.select('g.main').attr('transform', event.transform);
+          });
+
+        svg.call(zoom);
+
+        const main = svg.append('g').attr('class', 'main');
+
+        const allNodes = root.descendants();
+        const links = root.links();
+        console.log('Rendering', allNodes.length, 'nodes,', links.length, 'links');
+
+        // Build person node map from visible nodes
+        const personNodes = new Map();
+        allNodes.forEach(d => {
+          if (d.data.type === 'person') {
+            personNodes.set(d.data.id, d);
+          }
+        });
+
+        // Auto-fit
+        if (allNodes.length) {
+          const visibleNodes = allNodes.filter(d => d.data.type !== 'root');
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          visibleNodes.forEach(d => {
+            if (d.x < minX) minX = d.x;
+            if (d.x > maxX) maxX = d.x;
+            if (d.y < minY) minY = d.y;
+            if (d.y > maxY) maxY = d.y;
+          });
+          const dw = (maxX - minX) + nodeWidth + 40;
+          const dh = (maxY - minY) + nodeHeight + 40;
+          const scale = Math.min(width / Math.max(dw, 1), height / Math.max(dh, 1), 1.5);
+          const tx = (width - dw * scale) / 2 - minX * scale;
+          const ty = (height - dh * scale) / 2 - minY * scale;
+          console.log('Auto-fit: scale=', scale, 'tx=', tx, 'ty=', ty);
+          svg.call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
+        }
+
+        // Draw 90-degree family tree lines
+        const coupleNodes = root.descendants().filter(d => d.data.type === 'couple');
+        
+        main.append('g')
+          .selectAll('path')
+          .data(coupleNodes)
+          .join('path')
+          .attr('class', 'link')
+          .attr('d', d => {
+            const person1Data = d.data.person;
+            const person2Data = d.data.spouse;
+            const children = (d.children || []).filter(c => c.data.type === 'person' || c.data.type === 'couple');
+            
+            if (!person1Data) return '';
+            
+            // person1 is at the couple node's position
+            const px1 = d.x;
+            const py1 = d.y;
+            
+            let path = '';
+            
+            // Determine the right edge of the couple node group
+            const coupleRightX = person2Data ? d.x + nodeWidth + 20 : d.x;
+            
+            // Horizontal line between the two spouses
+            const isPerson1MultiMarried = person1Data?.isMultiMarried;
+            if (person2Data && !isPerson1MultiMarried) {
+              path += `M${px1},${py1} H${coupleRightX} `;
+            }
+            
+            // Vertical line from center of horizontal line down to children
+            if (children.length > 0) {
+              // Calculate center of children using visual centers
+              const childVisualCenters = children.map(c => {
+                if (c.data.type === 'couple' && c.data.spouse) {
+                  return c.x + (nodeWidth + 20) / 2;
+                }
+                return c.x;
+              });
+              const firstChildVisualX = childVisualCenters[0];
+              const lastChildVisualX = childVisualCenters[childVisualCenters.length - 1];
+              const childrenCenterX = (firstChildVisualX + lastChildVisualX) / 2;
+              
+              const coupleCenterX = (px1 + coupleRightX) / 2;
+              const coupleBottomY = py1 + nodeHeight / 2;
+              const stemLen = 10;
+              
+              // Check if all children are unmarried (stacked vertically)
+              const unmarriedChildren = children.filter(c => c.data.type === 'person' && c._stackIndex !== undefined);
+              const allUnmarried = unmarriedChildren.length === children.length && children.length > 0;
+              
+              if (allUnmarried) {
+                // Vertical stack: draw vertical line down to first child
+                const firstChildTopY = children[0].y - nodeHeight / 2;
+                path += `M${coupleCenterX},${coupleBottomY} V${firstChildTopY - stemLen} `;
+                
+                // Draw vertical lines connecting each child in the stack
+                for (let i = 1; i < children.length; i++) {
+                  const prevChild = children[i - 1];
+                  const currChild = children[i];
+                  const prevBottomY = prevChild.y + nodeHeight / 2;
+                  const currTopY = currChild.y - nodeHeight / 2;
+                  path += `M${coupleCenterX},${prevBottomY} V${currTopY} `;
+                }
+              } else {
+                // Normal horizontal layout
+                const childTopY = children[0].y - nodeHeight / 2;
+                
+                // Vertical line down from couple center to children center
+                path += `M${coupleCenterX},${coupleBottomY} V${childTopY - stemLen} H${childrenCenterX} `;
+                
+                // Then horizontal lines from children center to each child
+                children.forEach(child => {
+                  const childTopX = child.x;
+                  const childTopY2 = child.y - nodeHeight / 2;
+                  
+                  path += `M${childrenCenterX},${childTopY - stemLen} H${childTopX} V${childTopY2} `;
+                });
+              }
+            }
+            
+            return path;
+          });
+        
+        // Draw links for person nodes with multiple marriages
+        const personNodesWithMarriages = root.descendants().filter(d => 
+          d.data.type === 'person' && d.children && d.children.length > 0 && d.data.isMultiMarried
+        );
+        
+        main.append('g')
+          .selectAll('path')
+          .data(personNodesWithMarriages)
+          .join('path')
+          .attr('class', 'link')
+          .attr('d', d => {
+            const children = (d.children || []).filter(c => c.data.type === 'couple');
+            if (children.length === 0) return '';
+            
+            const px1 = d.x;
+            const py1 = d.y;
+            const personBottomY = py1 + nodeHeight / 2;
+            const stemLen = 10;
+            let path = '';
+            
+            children.forEach((child, index) => {
+              // Use visualCenterX for the link target
+              const targetX = visualCenterX(child);
+              const childTopY = child.y - nodeHeight / 2;
+              
+              path += `M${px1},${personBottomY} V${childTopY - stemLen} H${targetX} V${childTopY} `;
+            });
+            
+            return path;
+          });
+
+        // Draw nodes
+        const visibleNodes = allNodes.filter(d => d.data.type !== 'root');
+        
+        // Debug: log node positions before rendering
+        console.log('=== NODES TO RENDER ===');
+        visibleNodes.forEach(d => {
+          const name = d.data.data?.name || d.data.id;
+          console.log(`${name} (${d.data.type}): x=${d.x.toFixed(1)}, y=${d.y.toFixed(1)}`);
+        });
+        
+        const nodeSel = main.append('g')
+          .selectAll('g')
+          .data(visibleNodes)
+          .join('g')
+          .attr('transform', d => {
+            return `translate(${d.x - nodeWidth/2},${d.y - nodeHeight/2})`;
+          })
+          .on('click', (event, d) => {
+            event.stopPropagation();
+            if (d.data.type === 'couple') {
+              if (d.children) {
+                d._children = d.children;
+                d.children = null;
+              } else if (d._children) {
+                d.children = d._children;
+                d._children = null;
+              }
+              draw();
+              setupInteractions();
+            }
+            // Touch devices never fire mouseenter, so reveal the tooltip on tap too.
+            showTooltip(event, d);
+            scheduleTooltipHide();
+          })
+          .on('mouseenter', (event, d) => showTooltip(event, d))
+          .on('mouseleave', hideTooltip);
+
+        nodeSel.each(function(d) {
+          const el = d3.select(this);
+          
+          // For couple nodes, render spouse side by side
+          if (d.data.type === 'couple') {
+            const person1 = d.data.person;
+            const person2 = d.data.spouse;
+            
+            // Check if person1 is multi-married (appears elsewhere in tree)
+            const isPerson1MultiMarried = person1?.data?.isMultiMarried;
+            
+            if (isPerson1MultiMarried) {
+              // Only render the new spouse
+              const marriageOrder = d.data.marriageIndex || 0;
+              const spouseOffsetX = marriageOrder === 0 ? 0 : nodeWidth + 20;
+              
+              if (person2) {
+                renderPersonNode(el, person2.data, spouseOffsetX, 0);
+              }
+            } else {
+              // Normal couple: render both
+              if (person1) {
+                renderPersonNode(el, person1.data, 0, 0);
+              }
+              
+              if (person2) {
+                renderPersonNode(el, person2.data, nodeWidth + 20, 0);
+              }
+            }
+            
+            return;
+          }
+          
+          // For person nodes, render normally
+          if (d.data.type === 'person') {
+            renderPersonNode(el, d.data.data, 0, 0);
+          }
+        });
+
+        console.log('draw() complete');
+      }
+
+      function showTooltip(event, d) {
+        if (d.data.type === 'couple') {
+          const u = d.data.data;
+          const childCount = d.children ? d.children.length : 0;
+          tooltip.innerHTML = `
+            <div class="tooltip-title">Marriage</div>
+            <div class="tooltip-detail">Year: ${u.marriageYear || 'N/A'}</div>
+            <div class="tooltip-detail">Children: ${childCount}</div>
+          `;
+        } else {
+          const p = d.data.data;
+          tooltip.innerHTML = `
+            <div class="tooltip-title">${p.name}</div>
+            <div class="tooltip-detail">Born: ${p.dob || 'N/A'} ${p.flag || ''}</div>
+            <div class="tooltip-detail">Died: ${p.dod || 'Living'}</div>
+            <div class="tooltip-detail">${p.birthPlace || ''}</div>
+            ${p.notes ? `<div class="tooltip-detail" style="margin-top:4px;font-style:italic">${p.notes}</div>` : ''}
+          `;
+        }
+        tooltip.classList.add('visible');
+        positionTooltip(event);
+      }
+
+      function positionTooltip(event) {
+        const rect = container.getBoundingClientRect();
+        const tipW = tooltip.offsetWidth;
+        const tipH = tooltip.offsetHeight;
+        let x = (event.clientX - rect.left) + 12;
+        let y = (event.clientY - rect.top) - 12;
+        if (x + tipW > rect.width) x = (event.clientX - rect.left) - tipW - 12;
+        if (x < 0) x = 4;
+        if (y + tipH > rect.height) y = rect.height - tipH - 4;
+        if (y < 0) y = 4;
+        tooltip.style.left = x + 'px';
+        tooltip.style.top = y + 'px';
+      }
+
+      function hideTooltip() {
+        tooltip.classList.remove('visible');
+      }
+
+      let tooltipTimer = null;
+      function scheduleTooltipHide() {
+        clearTimeout(tooltipTimer);
+        tooltipTimer = setTimeout(hideTooltip, 2500);
+      }
+
+      function setupInteractions() {
+        document.getElementById('zoomInBtn').onclick = () => svg && svg.transition().call(zoom.scaleBy, 1.3);
+        document.getElementById('zoomOutBtn').onclick = () => svg && svg.transition().call(zoom.scaleBy, 0.7);
+        document.getElementById('resetZoomBtn').onclick = () => draw();
+        container.onclick = (event) => { if (event.target === container) hideTooltip(); };
+        document.getElementById('collapseAllBtn').onclick = () => {
+          root.each(d => {
+            if (d.children && d.data.type === 'couple') {
+              d._children = d.children;
+              d.children = null;
+            }
+          });
+          draw();
+          setupInteractions();
+        };
+        document.getElementById('expandAllBtn').onclick = () => {
+          root.each(d => {
+            if (d._children && d.data.type === 'couple') {
+              d.children = d._children;
+              d._children = null;
+            }
+          });
+          draw();
+          setupInteractions();
+        };
+
+        searchInput.value = '';
+        searchInput.addEventListener('input', (e) => {
+          const term = e.target.value.trim().toLowerCase();
+          if (!term || !svg) {
+            svg && svg.selectAll('.link').classed('highlight', false);
+            svg && svg.selectAll('.node').style('opacity', 1);
+            return;
+          }
+          const matchIds = new Set();
+          Object.values(data.persons).forEach(p => {
+            if (p.name && p.name.toLowerCase().includes(term)) {
+              matchIds.add(p.id);
+            }
+          });
+          svg.selectAll('.node').style('opacity', d => {
+            const nodeId = d.data.id;
+            return matchIds.has(nodeId) ? 1 : 0.15;
+          });
+          svg.selectAll('.link').classed('highlight', d => {
+            const sId = d.source.data.id;
+            const tId = d.target.data.id;
+            return matchIds.has(sId) || matchIds.has(tId);
+          });
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        if (!data) return;
+        const rect = container.getBoundingClientRect();
+        width = rect.width;
+        height = rect.height;
+        draw();
+        setupInteractions();
+      });
+
+      loadData();
+    })();
+  </script>
+</body>
+</html>

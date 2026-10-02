@@ -29,6 +29,7 @@
             text-align: center;
             margin-bottom: 30px;
             padding: 25px;
+            padding-top: 60px;
             background: #2c3e50;
             color: white;
             border-radius: 12px;
@@ -40,6 +41,7 @@
             font-size: 2.2rem;
             margin-bottom: 8px;
             letter-spacing: 1px;
+            overflow-wrap: break-word;
         }
 
         header p {
@@ -336,16 +338,103 @@
         }
 
         @media (max-width: 768px) {
+            body {
+                padding: clamp(10px, 3vw, 20px);
+            }
+
             .grid {
                 grid-template-columns: 1fr;
             }
-            
+
+            header {
+                padding: 16px;
+                padding-top: 58px;
+            }
+
             header h1 {
-                font-size: 1.5rem;
+                font-size: 1.4rem;
+                letter-spacing: 0.5px;
+            }
+
+            header p {
+                font-size: 0.9rem;
+            }
+
+            .card,
+            .learn-section {
+                padding: 16px;
+            }
+
+            .card h2 {
+                font-size: 1.05rem;
+                letter-spacing: 0.5px;
+                flex-wrap: wrap;
+                gap: 8px;
+                text-align: left;
+            }
+
+            .header-buttons {
+                top: 12px;
+                right: 12px;
+                left: 12px;
+                justify-content: center;
             }
 
             .material-grid {
                 grid-template-columns: 1fr;
+            }
+
+            /* Long monospace formulas and result text must wrap instead of
+               forcing the page to scroll sideways. */
+            .formula,
+            .result-box {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+                white-space: pre-wrap;
+            }
+
+            .result-box {
+                min-height: 120px;
+                font-size: 0.8rem;
+            }
+
+            .formula {
+                font-size: 0.8rem;
+            }
+
+            .nav-tab {
+                padding: 10px 14px;
+                font-size: 0.9rem;
+                min-height: 44px;
+                display: inline-flex;
+                align-items: center;
+            }
+
+            .card h2 .info-toggle {
+                min-height: 36px;
+                padding: 8px 14px;
+            }
+
+            .header-buttons .lang-btn,
+            .header-buttons .kofi-btn {
+                min-height: 40px;
+                display: inline-flex;
+                align-items: center;
+            }
+
+            input[type="number"] {
+                font-size: 16px;
+            }
+
+            footer {
+                padding: 16px 12px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .header-buttons .kofi-btn {
+                font-size: 0.75rem;
+                padding: 7px 10px;
             }
         }
 
@@ -361,6 +450,9 @@
 
             header {
                 padding: clamp(20px, 4vw, 30px);
+                /* Keep room for the absolutely positioned language/Ko-fi
+                   buttons, which the shorthand padding above would reset. */
+                padding-top: 58px;
                 margin-bottom: clamp(20px, 4vw, 25px);
             }
 
@@ -1175,8 +1267,6 @@
                 'paint-dulux': 'Dulux Paint',
                 'paint-jotun': 'Jotun Paint',
                 'paint-nippon-court': 'Nippon Court Paint',
-                'btn-calculate4': 'Calculate',
-                'btn-reset4': 'Reset',
                 // Material Data section
                 'mat-title': 'Material Reference Data',
                 'mat-desc': 'Standard values used in all calculations below. Local variations exist — always verify with suppliers.',

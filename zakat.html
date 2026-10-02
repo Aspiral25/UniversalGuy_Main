@@ -35,6 +35,7 @@
             background: linear-gradient(135deg, #f0fdfa 0%, #e6fffa 50%, #f0fdf4 100%);
             color: var(--text);
             height: 100vh;
+            height: 100dvh;
             padding: 0.5rem;
             overflow: hidden;
         }
@@ -45,6 +46,7 @@
             grid-template-rows: auto 1fr auto;
             gap: 0.6rem;
             height: calc(100vh - 1rem);
+            height: calc(100dvh - 1rem);
             max-width: 1200px;
             margin: 0 auto;
         }
@@ -195,6 +197,11 @@
             font-size: 0.6rem;
             color: var(--text-secondary);
             margin-left: 0.2rem;
+        }
+
+        .form-group .inline-hint {
+            font-size: 0.6rem;
+            color: var(--text-secondary);
         }
 
         .nisab-display {
@@ -445,7 +452,57 @@
             line-height: 1.3;
         }
 
+        /* Tablet range (769px - 1024px, e.g. iPad Air portrait). The desktop
+           layout packs controls at 11px, which is under the 16px threshold
+           that stops iOS/iPadOS zooming the viewport when a field is focused. */
+        @media (max-width: 1024px) {
+            .form-group input,
+            .form-group select {
+                font-size: 16px;
+                padding: 0.35rem 0.45rem;
+            }
+
+            .form-group input[type="checkbox"] {
+                width: auto;
+            }
+
+            .form-group label { font-size: 0.68rem; }
+
+            .info-content,
+            .result-details {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .info-col p,
+            .info-col li,
+            .formula-box,
+            .tax-rebate-box p {
+                font-size: 0.68rem;
+                line-height: 1.45;
+            }
+
+            .deduction-item,
+            .deduction-box h4,
+            .total-deduction,
+            .nisab-label,
+            .result-detail .rd-label {
+                font-size: 0.72rem;
+            }
+
+            .method-tab,
+            .header-text h1 {
+                font-size: 0.78rem;
+            }
+        }
+
         @media (max-width: 768px) {
+            body {
+                height: auto;
+                min-height: 100dvh;
+                overflow: auto;
+                padding: 0.5rem;
+            }
+
             .dashboard {
                 grid-template-columns: 1fr;
                 grid-template-rows: auto auto auto auto;
@@ -478,10 +535,69 @@
                 grid-template-columns: 1fr;
             }
 
-            body {
-                overflow: auto;
-                height: auto;
+            /* The desktop layout packs everything into 6-8px text, which is
+               unreadable on a phone. Scale the type system up for touch. */
+            .header-text h1 { font-size: 1.05rem; }
+            .header-text p { font-size: 0.75rem; }
+
+            .lang-toggle, .theme-toggle {
+                padding: 0.4rem 0.8rem;
+                min-height: 36px;
+                font-size: 0.75rem;
             }
+
+            .panel h2 { font-size: 0.85rem; }
+            .panel { padding: 0.7rem; }
+
+            .form-group label { font-size: 0.7rem; }
+            .form-group .info,
+            .form-group .inline-hint { font-size: 0.72rem; line-height: 1.35; }
+
+            /* Anything under 16px makes iOS Safari zoom the whole page on focus. */
+            .form-group input,
+            .form-group select {
+                font-size: 16px;
+                padding: 0.45rem 0.5rem;
+                min-height: 40px;
+            }
+
+            .form-group input[type="checkbox"] {
+                min-height: 0;
+                width: 20px;
+                height: 20px;
+            }
+
+            .method-tab {
+                padding: 0.4rem;
+                min-height: 40px;
+                font-size: 0.75rem;
+            }
+
+            .nisab-label { font-size: 0.75rem; }
+            .nisab-value { font-size: 0.9rem; }
+
+            .deduction-box h4 { font-size: 0.75rem; }
+            .deduction-item { font-size: 0.75rem; padding: 0.25rem 0; }
+            .total-deduction { font-size: 0.8rem; }
+
+            .deduction-box {
+                overflow-y: visible;
+            }
+
+            .result-box .status { font-size: 0.85rem; }
+            .result-box .amount { font-size: 1.5rem; overflow-wrap: anywhere; }
+            .result-box .amount-label { font-size: 0.85rem; }
+            .result-detail .rd-label { font-size: 0.75rem; }
+            .result-detail .rd-value { font-size: 1rem; overflow-wrap: anywhere; }
+
+            .tax-rebate-box h3 { font-size: 0.8rem; }
+            .tax-rebate-box p { font-size: 0.7rem; }
+
+            .info-panel h2 { font-size: 0.8rem; }
+            .info-content { overflow-y: visible; }
+            .info-col p,
+            .info-col li { font-size: 0.72rem; line-height: 1.5; }
+            .formula-box { font-size: 0.7rem; overflow-wrap: anywhere; }
         }
 
         [data-theme="dark"] {
@@ -648,7 +764,7 @@
                 <label data-key="kwsp">Potongan KWSP Pekerja (11% automatik)</label>
                 <div style="display: flex; align-items: center; gap: 0.3rem;">
                     <input type="checkbox" id="kwspAuto" checked onchange="calculate()">
-                    <span style="font-size:0.6rem;color:var(--text-secondary)" data-key="kwspAutoInfo">Kira 11% daripada pendapatan kasar</span>
+                    <span class="inline-hint" data-key="kwspAutoInfo">Kira 11% daripada pendapatan kasar</span>
                 </div>
             </div>
             <div class="form-row">

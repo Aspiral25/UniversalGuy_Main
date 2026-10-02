@@ -76,11 +76,9 @@
     }
 
     @media (max-width: 900px) {
-      .grid { 
+      .grid {
         grid-template-columns: 1fr;
-        overflow-y: auto;
       }
-      html, body { overflow: auto; }
     }
 
     .panel {
@@ -186,6 +184,14 @@
     }
 
     .info-row:last-child { border-bottom: none; }
+
+    .label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
 
     .info-label {
       font-size: 0.7rem;
@@ -388,6 +394,101 @@
 
     [data-theme="dark"] .panel:hover {
       border-color: #2a3f55;
+    }
+
+    /* ------------------------------------------------------------------
+       Mobile overrides live at the END of the stylesheet so they win over
+       the base rules on equal specificity.
+       ------------------------------------------------------------------ */
+    @media (max-width: 900px) {
+      html, body {
+        overflow: auto;
+        height: auto;
+      }
+
+      .app-container {
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 12px;
+        padding-top: calc(12px + env(safe-area-inset-top));
+        padding-bottom: calc(12px + env(safe-area-inset-bottom));
+        gap: 10px;
+      }
+
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+        overflow-y: visible;
+        flex: none;
+        gap: 10px;
+      }
+
+      header {
+        padding: 14px 16px;
+      }
+
+      header h1 {
+        font-size: 1.25rem;
+      }
+
+      .panel,
+      .result-panel {
+        padding: 16px;
+      }
+
+      .panel h2 {
+        margin-bottom: 12px;
+      }
+
+      label {
+        font-size: 0.75rem;
+        margin-bottom: 6px;
+      }
+
+      /* Below 16px iOS Safari zooms the viewport on focus and never
+         restores the scroll position. */
+      select, input {
+        font-size: 16px;
+        padding: 11px 12px;
+        min-height: 44px;
+      }
+
+      .calc-toggle-btn {
+        min-height: 40px;
+        font-size: 0.8rem;
+      }
+
+      .info-box {
+        padding: 12px;
+      }
+
+      .breakdown {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0 12px;
+      }
+
+      .result-panel .value {
+        font-size: 1.6rem;
+        overflow-wrap: anywhere;
+      }
+
+      .label,
+      .info-label,
+      .info-value,
+      .result-panel .subtext,
+      .note,
+      .footer {
+        font-size: 0.75rem;
+      }
+    }
+
+    /* iPadOS zooms on focus for any control under 16px, and iPad widths run
+       up to 1024px, so raise the control size beyond the 900px layout switch. */
+    @media (max-width: 1024px) {
+      select, input {
+        font-size: 16px;
+        min-height: 40px;
+      }
     }
   </style>
 </head>
@@ -1012,13 +1113,8 @@
       const loadingEl = document.getElementById('carImageLoading');
       const fallbackEl = document.getElementById('carImageFallback');
       loadingEl.style.display = 'none';
-      if (img.src.includes('car-placeholder')) {
-        fallbackEl.style.display = 'flex';
-        img.style.display = 'none';
-      } else {
-        fallbackEl.style.display = 'none';
-        img.style.display = 'block';
-      }
+      fallbackEl.style.display = 'none';
+      img.style.display = 'block';
     }
 
     function onCarImageError(img) {

@@ -23,24 +23,27 @@
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             margin: 0;
-            padding: 20px;
+            padding: clamp(10px, 3vw, 20px);
+            padding-top: calc(clamp(10px, 3vw, 20px) + env(safe-area-inset-top));
             background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
             color: var(--text-main);
             min-height: 100vh;
+            min-height: 100dvh;
         }
 
         .container {
             max-width: 1200px;
             margin: 0 auto;
             background: var(--card-bg);
-            padding: 24px;
+            padding: clamp(14px, 3vw, 24px);
             border-radius: 16px;
+            overflow-x: auto;
             box-shadow: 0 10px 25px -5px rgba(0,100,200,0.1), 0 8px 10px -6px rgba(0,100,200,0.05);
         }
 
         h1 {
             margin-top: 0;
-            font-size: 24px;
+            font-size: clamp(18px, 5vw, 24px);
             font-weight: 700;
             color: var(--text-main);
             border-bottom: 2px solid var(--border-color);
@@ -51,7 +54,9 @@
         /* --- DASHBOARD: Grid Layout for Top Cards --- */
         .dashboard-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            /* minmax(0,...) so a wide control (e.g. the 16px keyword-search
+               select) cannot floor the track and stretch the card. */
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 16px;
             margin-bottom: 16px;
             display: none; 
@@ -62,6 +67,7 @@
             border: 1px solid #bae6fd;
             border-radius: 10px;
             padding: 14px 18px;
+            min-width: 0;
             display: flex;
             flex-direction: column;
         }
@@ -140,6 +146,7 @@
             display: flex;
             gap: 8px;
             width: 100%;
+            min-width: 0;
         }
         .search-group select, .search-group input {
             padding: 6px 10px;
@@ -148,6 +155,7 @@
             font-size: 12px;
             outline: none;
             background: white;
+            min-width: 0;
         }
         .search-group select:focus, .search-group input:focus { border-color: var(--primary); }
         .search-group input { flex: 1; }
@@ -211,7 +219,7 @@
 
         table.dataTable { border-collapse: collapse !important; margin-top: 4px !important; margin-bottom: 16px !important; width: 100% !important; }
         table.dataTable th { background-color: #f8fafc !important; color: var(--text-main) !important; font-weight: 600 !important; padding: 10px !important; border-bottom: 2px solid var(--border-color) !important; font-size: 12px; text-transform: uppercase;}
-        table.dataTable td { padding: 10px !important; border-bottom: 1px solid var(--border-color) !important; vertical-align: middle; font-size: 13px; }
+        table.dataTable td { padding: 10px !important; border-bottom: 1px solid var(--border-color) !important; vertical-align: middle; font-size: 13px; overflow-wrap: anywhere; }
         
         table.dataTable th:nth-child(4), table.dataTable td:nth-child(4) { white-space: nowrap; }
         table.dataTable td:last-child { font-weight: 700; color: #0284c7; } 
@@ -223,11 +231,140 @@
         .shop-icon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; background-color: #e0f2fe; border-radius: 50%; transition: transform 0.2s; text-decoration: none; font-size: 13px; }
         .shop-icon:hover { transform: scale(1.1); background-color: #bae6fd; }
 
-@media (max-width: 900px) {
+        @media (max-width: 1024px) {
+            /* iPadOS zooms on focus below 16px, and iPad widths reach 1024px. */
+            .calc-item select,
+            .calc-item input,
+            .search-group select,
+            .search-group input,
+            .dataTables_length select {
+                font-size: 16px;
+                min-height: 40px;
+            }
+
+            .calc-item label,
+            .filter-label {
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 900px) {
              .dashboard-grid { grid-template-columns: 1fr; }
              .filter-section { flex-direction: column; align-items: flex-start; gap: 6px; }
              .search-group { flex-direction: column; }
              .search-group select, .search-group input { width: 100%; box-sizing: border-box; }
+         }
+
+         @media (max-width: 768px) {
+             .dash-card {
+                 padding: 12px 14px;
+             }
+
+             .dash-card h3 {
+                 font-size: 13px;
+                 flex-wrap: wrap;
+                 gap: 8px;
+             }
+
+             /* 11px pills and labels are unreadable on a phone. */
+             .filter-label {
+                 font-size: 12px;
+                 min-width: 0;
+             }
+
+             .filter-pill,
+             .filter-pill-reset {
+                 font-size: 12.5px;
+                 padding: 8px 12px;
+                 min-height: 36px;
+             }
+
+             .pill-container { gap: 8px; }
+
+             .match-counter { font-size: 12px; }
+
+             .calc-grid {
+                 grid-template-columns: 1fr;
+             }
+
+             .calc-item label { font-size: 12px; }
+
+             /* Keep every control at 16px so iOS does not zoom on focus. */
+             .calc-item select,
+             .calc-item input,
+             .search-group select,
+             .search-group input {
+                 font-size: 16px;
+                 min-height: 44px;
+                 width: 100%;
+                 box-sizing: border-box;
+             }
+
+             .calc-note { font-size: 12px; }
+
+             .dataTables_length {
+                 flex-wrap: wrap;
+                 gap: 8px;
+             }
+
+             .dataTables_length select {
+                 font-size: 16px;
+                 min-height: 40px;
+                 padding: 6px 10px;
+             }
+
+             /* DataTables floats the pager; below ~420px the page numbers
+                collided with the Previous/Next buttons. */
+             .dataTables_paginate {
+                 display: flex;
+                 flex-wrap: wrap;
+                 justify-content: center;
+                 align-items: center;
+                 gap: 4px;
+                 width: 100%;
+                 margin-top: 10px;
+                 float: none !important;
+             }
+
+             .dataTables_paginate .paginate_button {
+                 padding: 8px 10px;
+                 min-height: 40px;
+                 display: inline-flex;
+                 align-items: center;
+                 justify-content: center;
+                 margin: 0 !important;
+             }
+
+             .dataTables_paginate .paginate_button.previous,
+             .dataTables_paginate .paginate_button.next {
+                 flex: 1 1 40%;
+             }
+
+             /* DataTables wraps the numbered page links in a bare <span>,
+                 which needs to become its own wrapping flex row. */
+             .dataTables_paginate > span {
+                 display: flex;
+                 flex-wrap: wrap;
+                 align-items: center;
+                 justify-content: center;
+                 gap: 4px;
+                 flex: 1 1 100%;
+             }
+
+             .dataTables_info {
+                 font-size: 12px;
+                 text-align: center;
+                 width: 100%;
+                 margin-top: 8px;
+             }
+
+             .reset-sort-btn {
+                 font-size: 12.5px;
+                 min-height: 36px;
+             }
+
+             table.dataTable th { font-size: 11px; }
+             table.dataTable td { font-size: 12.5px; }
          }
 
          [data-theme="dark"] {
