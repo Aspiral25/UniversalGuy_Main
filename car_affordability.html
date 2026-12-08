@@ -642,8 +642,9 @@
             Loading image...
           </div>
           <img id="carImage" src="" alt="Car Image" style="width: 100%; max-height: 200px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border-color); display:none;" onload="onCarImageLoaded(this)" onerror="onCarImageError(this)">
-          <div id="carImageFallback" style="display:none; align-items: center; justify-content: center; height: 140px; background: var(--bg-secondary); border-radius: 12px; border: 1px dashed var(--border-color); color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">
-            <span id="carImageText">Select a model</span>
+          <div id="carImageFallback" style="display:none; align-items: center; justify-content: center; height: 140px; background: var(--bg-secondary); border-radius: 12px; border: 1px dashed var(--border-color); color: var(--text-muted); font-size: 0.85rem; font-weight: 500; flex-direction: column; gap: 6px;">
+            <span style="font-size: 2rem;">🚗</span>
+            <span id="carImageText">No image available</span>
           </div>
         </div>
       </div>
@@ -1036,6 +1037,177 @@
             { name: 'EQS 450+ (EV)', price: 699888, engine: 'Electric', trans: 'Auto', fuel: 'Electric', roadTax: 0, insurance: 18000 }
           ]
         }
+      },
+      'Nissan': {
+        models: ['Navara', 'NP300 Navara', 'Urvan', 'Serena', 'Sylphy', 'Almera', 'X-Trail', 'Magnite', 'Kicks'],
+        variants: {
+          'Navara': [
+            { name: '2.5 D 4x4 (MT)', price: 98900, engine: '2.5L Diesel', trans: '6MT', fuel: 'Diesel', roadTax: 320, insurance: 4500 },
+            { name: '2.5 D 4x4 (AT)', price: 106900, engine: '2.5L Diesel', trans: '7AT', fuel: 'Diesel', roadTax: 320, insurance: 4800 },
+            { name: '2.5 V 4x4 (AT)', price: 123900, engine: '2.5L Diesel', trans: '7AT', fuel: 'Diesel', roadTax: 320, insurance: 5300 }
+          ],
+          'NP300 Navara': [
+            { name: '2.5 Single Cab (MT)', price: 83000, engine: '2.5L Diesel', trans: '5MT', fuel: 'Diesel', roadTax: 320, insurance: 3900 },
+            { name: '2.5 King Cab (MT)', price: 89000, engine: '2.5L Diesel', trans: '5MT', fuel: 'Diesel', roadTax: 320, insurance: 4100 },
+            { name: '2.5 Double Cab (AT)', price: 102000, engine: '2.5L Diesel', trans: '7AT', fuel: 'Diesel', roadTax: 320, insurance: 4600 }
+          ],
+          'Urvan': [
+            { name: '2.0 Van (MT)', price: 70900, engine: '2.0L', trans: '5MT', fuel: 'Petrol', roadTax: 200, insurance: 3200 },
+            { name: '2.0 Van (AT)', price: 75900, engine: '2.0L', trans: '4AT', fuel: 'Petrol', roadTax: 200, insurance: 3400 }
+          ],
+          'Serena': [
+            { name: '2.0 Highway Star (CVT)', price: 123000, engine: '2.0L', trans: 'CVT', fuel: 'Petrol', roadTax: 200, insurance: 4000 },
+            { name: '2.0 S-Hybrid (CVT)', price: 135000, engine: '2.0L Hybrid', trans: 'CVT', fuel: 'Hybrid', roadTax: 210, insurance: 4300 },
+            { name: '2.0 VIP (CVT)', price: 152000, engine: '2.0L', trans: 'CVT', fuel: 'Petrol', roadTax: 200, insurance: 4700 }
+          ],
+          'Sylphy': [
+            { name: '1.6 E (CVT)', price: 93000, engine: '1.6L', trans: 'CVT', fuel: 'Petrol', roadTax: 140, insurance: 3100 },
+            { name: '1.6 VL (CVT)', price: 101000, engine: '1.6L', trans: 'CVT', fuel: 'Petrol', roadTax: 140, insurance: 3300 }
+          ],
+          'Almera': [
+            { name: '1.0 V (CVT)', price: 63000, engine: '1.0L Turbo', trans: 'CVT', fuel: 'Petrol', roadTax: 160, insurance: 2600 },
+            { name: '1.0 VL (CVT)', price: 69000, engine: '1.0L Turbo', trans: 'CVT', fuel: 'Petrol', roadTax: 160, insurance: 2800 },
+            { name: '1.0 VE (CVT)', price: 76000, engine: '1.0L Turbo', trans: 'CVT', fuel: 'Petrol', roadTax: 160, insurance: 3000 }
+          ],
+          'X-Trail': [
+            { name: '2.0 2WD (CVT)', price: 132000, engine: '2.0L', trans: 'CVT', fuel: 'Petrol', roadTax: 200, insurance: 4100 },
+            { name: '2.0 4WD (CVT)', price: 145000, engine: '2.0L', trans: 'CVT', fuel: 'Petrol', roadTax: 200, insurance: 4400 }
+          ],
+          'Magnite': [
+            { name: '1.0 VE (MT)', price: 53000, engine: '1.0L', trans: '5MT', fuel: 'Petrol', roadTax: 60, insurance: 2000 },
+            { name: '1.0 VE (CVT)', price: 57000, engine: '1.0L', trans: 'CVT', fuel: 'Petrol', roadTax: 60, insurance: 2200 },
+            { name: '1.0 VL (CVT)', price: 62000, engine: '1.0L', trans: 'CVT', fuel: 'Petrol', roadTax: 60, insurance: 2400 }
+          ],
+          'Kicks': [
+            { name: '1.5 VL (CVT)', price: 79000, engine: '1.5L', trans: 'CVT', fuel: 'Petrol', roadTax: 120, insurance: 2900 },
+            { name: '1.5 VL Plus (CVT)', price: 85000, engine: '1.5L', trans: 'CVT', fuel: 'Petrol', roadTax: 120, insurance: 3100 }
+          ]
+        }
+      },
+      'BYD': {
+        models: ['Atto 3', 'Dolphin', 'Seal', 'Seal U', 'Seal U DM-i', 'Song Premium', 'Yuan Plus'],
+        variants: {
+          'Atto 3': [
+            { name: 'Standard (EV)', price: 113900, engine: 'Electric', trans: 'Auto', fuel: 'Electric', roadTax: 0, insurance: 6500 },
+            { name: 'Extended (EV)', price: 127900, engine: 'Electric', trans: 'Auto', fuel: 'Electric', roadTax: 0, insurance: 7000 }
+          ],
+          'Dolphin': [
+            { name: '441 (EV)', price: 95800, engine: 'Electric', trans: 'Auto', fuel: 'Electric', roadTax: 0, insurance: 5500 },
+            { name: '480 (EV)', price: 104800, engine: 'Electric', trans: 'Auto', fuel: 'Electric', roadTax: 0, insurance: 5900 },
+            { name: '480 Surf (EV)', price: 111800, engine: 'Electric', trans: 'Auto', fuel: 'Electric', roadTax: 0, insurance: 6200 }
+          ],
+          'Seal': [
+            { name: 'Dynamic (EV)', price: 143800, engine: 'Electric', trans: 'Auto', fuel: 'Electric', roadTax: 0, insurance: 7500 },
+            { name: 'Performance (EV)', price: 189800, engine: 'Electric', trans: 'Auto', fuel: 'Electric', roadTax: 0, insurance: 9000 }
+          ],
+          'Seal U': [
+            { name: 'Comfort (EV)', price: 128800, engine: 'Electric', trans: 'Auto', fuel: 'Electric', roadTax: 0, insurance: 6800 },
+            { name: 'Design (EV)', price: 142800, engine: 'Electric', trans: 'Auto', fuel: 'Electric', roadTax: 0, insurance: 7300 }
+          ],
+          'Seal U DM-i': [
+            { name: '1.5 Premium (PHEV)', price: 135800, engine: '1.5L Turbo Hybrid', trans: 'Auto', fuel: 'PHEV', roadTax: 210, insurance: 6600 },
+            { name: '1.5 Range (PHEV)', price: 145800, engine: '1.5L Turbo Hybrid', trans: 'Auto', fuel: 'PHEV', roadTax: 210, insurance: 7000 }
+          ],
+          'Song Premium': [
+            { name: '1.5 DM-i (PHEV)', price: 138800, engine: '1.5L Turbo Hybrid', trans: 'Auto', fuel: 'PHEV', roadTax: 210, insurance: 6900 }
+          ],
+          'Yuan Plus': [
+            { name: '1.5 DM-i (PHEV)', price: 119800, engine: '1.5L Turbo Hybrid', trans: 'Auto', fuel: 'PHEV', roadTax: 210, insurance: 6200 }
+          ]
+        }
+      },
+      'Isuzu': {
+        models: ['D-Max', 'mu-X'],
+        variants: {
+          'D-Max': [
+            { name: '1.9 Ddi 4x2 SC (MT)', price: 79900, engine: '1.9L Diesel', trans: '5MT', fuel: 'Diesel', roadTax: 280, insurance: 3700 },
+            { name: '1.9 Ddi 4x2 DC (MT)', price: 87900, engine: '1.9L Diesel', trans: '5MT', fuel: 'Diesel', roadTax: 280, insurance: 4000 },
+            { name: '3.0 Ddi 4x4 DC (AT)', price: 115900, engine: '3.0L Diesel', trans: '6AT', fuel: 'Diesel', roadTax: 350, insurance: 4900 },
+            { name: '3.0 Ddi 4x4 DC (MT)', price: 111900, engine: '3.0L Diesel', trans: '6MT', fuel: 'Diesel', roadTax: 350, insurance: 4700 },
+            { name: '3.0 V-Cross 4x4 DC (AT)', price: 134900, engine: '3.0L Diesel', trans: '6AT', fuel: 'Diesel', roadTax: 350, insurance: 5500 }
+          ],
+          'mu-X': [
+            { name: '1.9 4x2 (MT)', price: 103900, engine: '1.9L Diesel', trans: '6MT', fuel: 'Diesel', roadTax: 280, insurance: 4300 },
+            { name: '1.9 4x2 (AT)', price: 110900, engine: '1.9L Diesel', trans: '6AT', fuel: 'Diesel', roadTax: 280, insurance: 4500 },
+            { name: '3.0 4x4 (AT)', price: 134900, engine: '3.0L Diesel', trans: '6AT', fuel: 'Diesel', roadTax: 350, insurance: 5200 },
+            { name: '3.0 4x4 Ultimate (AT)', price: 147900, engine: '3.0L Diesel', trans: '6AT', fuel: 'Diesel', roadTax: 350, insurance: 5600 }
+          ]
+        }
+      },
+      'Mazda': {
+        models: ['Mazda 3', 'Mazda 6', 'CX-30', 'CX-5', 'CX-8', 'CX-60', 'BT-50'],
+        variants: {
+          'Mazda 3': [
+            { name: '1.5 Skyactiv-G (AT)', price: 111000, engine: '1.5L', trans: '6AT', fuel: 'Petrol', roadTax: 140, insurance: 3800 },
+            { name: '2.0 Skyactiv-G (AT)', price: 139000, engine: '2.0L', trans: '6AT', fuel: 'Petrol', roadTax: 200, insurance: 4300 },
+            { name: '2.0 Skyactiv-G SP (AT)', price: 154000, engine: '2.0L', trans: '6AT', fuel: 'Petrol', roadTax: 200, insurance: 4700 }
+          ],
+          'Mazda 6': [
+            { name: '2.5 Skyactiv-G (AT)', price: 189000, engine: '2.5L', trans: '6AT', fuel: 'Petrol', roadTax: 330, insurance: 5500 },
+            { name: '2.5 Skyactiv-G SP (AT)', price: 209000, engine: '2.5L', trans: '6AT', fuel: 'Petrol', roadTax: 330, insurance: 6000 }
+          ],
+          'CX-30': [
+            { name: '2.0 Skyactiv-G (AT)', price: 129000, engine: '2.0L', trans: '6AT', fuel: 'Petrol', roadTax: 200, insurance: 4200 },
+            { name: '2.5 Skyactiv-G (AT)', price: 149000, engine: '2.5L', trans: '6AT', fuel: 'Petrol', roadTax: 330, insurance: 4800 }
+          ],
+          'CX-5': [
+            { name: '2.0 Skyactiv-G (AT)', price: 138000, engine: '2.0L', trans: '6AT', fuel: 'Petrol', roadTax: 200, insurance: 4400 },
+            { name: '2.5 Skyactiv-G (AT)', price: 158000, engine: '2.5L', trans: '6AT', fuel: 'Petrol', roadTax: 330, insurance: 5000 },
+            { name: '2.5 Skyactiv-G SP (AT)', price: 173000, engine: '2.5L', trans: '6AT', fuel: 'Petrol', roadTax: 330, insurance: 5500 }
+          ],
+          'CX-8': [
+            { name: '2.5 Skyactiv-G (AT)', price: 189000, engine: '2.5L', trans: '6AT', fuel: 'Petrol', roadTax: 330, insurance: 5400 },
+            { name: '2.5 Signature (AT)', price: 219000, engine: '2.5L', trans: '6AT', fuel: 'Petrol', roadTax: 330, insurance: 6000 }
+          ],
+          'CX-60': [
+            { name: '2.5 SUV Prime (AT)', price: 209000, engine: '2.5L', trans: '8AT', fuel: 'Petrol', roadTax: 330, insurance: 5800 },
+            { name: '3.3 SUV Prime (AT)', price: 239000, engine: '3.3L Turbo Diesel', trans: '8AT', fuel: 'Diesel', roadTax: 500, insurance: 6300 }
+          ],
+          'BT-50': [
+            { name: '1.9 4x2 SC (MT)', price: 89000, engine: '1.9L Diesel', trans: '6MT', fuel: 'Diesel', roadTax: 280, insurance: 3900 },
+            { name: '3.0 4x4 DC (AT)', price: 119000, engine: '3.0L Diesel', trans: '6AT', fuel: 'Diesel', roadTax: 350, insurance: 5000 },
+            { name: '3.0 4x4 DC XTR (AT)', price: 134000, engine: '3.0L Diesel', trans: '6AT', fuel: 'Diesel', roadTax: 350, insurance: 5500 }
+          ]
+        }
+      },
+      'Kia': {
+        models: ['Picanto', 'Sonet', 'Seltos', 'Carens', 'Niro', 'Sorento', 'EV6'],
+        variants: {
+          'Picanto': [
+            { name: '1.0 EX (MT)', price: 48900, engine: '1.0L', trans: '5MT', fuel: 'Petrol', roadTax: 60, insurance: 1900 },
+            { name: '1.0 EX (AT)', price: 53900, engine: '1.0L', trans: '4AT', fuel: 'Petrol', roadTax: 60, insurance: 2100 },
+            { name: '1.2 LX (AT)', price: 58900, engine: '1.2L', trans: '4AT', fuel: 'Petrol', roadTax: 80, insurance: 2300 }
+          ],
+          'Sonet': [
+            { name: '1.5 EX (IVT)', price: 79900, engine: '1.5L', trans: 'IVT', fuel: 'Petrol', roadTax: 120, insurance: 2900 },
+            { name: '1.5 LX (IVT)', price: 85900, engine: '1.5L', trans: 'IVT', fuel: 'Petrol', roadTax: 120, insurance: 3100 },
+            { name: '1.5 GTX (IVT)', price: 93900, engine: '1.5L Turbo', trans: '7DCT', fuel: 'Petrol', roadTax: 160, insurance: 3400 }
+          ],
+          'Seltos': [
+            { name: '1.5 EX (IVT)', price: 94900, engine: '1.5L', trans: 'IVT', fuel: 'Petrol', roadTax: 120, insurance: 3400 },
+            { name: '1.5 LX (IVT)', price: 104900, engine: '1.5L', trans: 'IVT', fuel: 'Petrol', roadTax: 120, insurance: 3700 },
+            { name: '1.5 GTX (IVT)', price: 114900, engine: '1.5L Turbo', trans: '7DCT', fuel: 'Petrol', roadTax: 160, insurance: 4000 }
+          ],
+          'Carens': [
+            { name: '1.5 EX (IVT)', price: 96900, engine: '1.5L', trans: 'IVT', fuel: 'Petrol', roadTax: 120, insurance: 3500 },
+            { name: '1.5 LX (IVT)', price: 106900, engine: '1.5L', trans: 'IVT', fuel: 'Petrol', roadTax: 120, insurance: 3800 },
+            { name: '1.5 GTX (IVT)', price: 116900, engine: '1.5L Turbo', trans: '7DCT', fuel: 'Petrol', roadTax: 160, insurance: 4100 }
+          ],
+          'Niro': [
+            { name: '1.6 HEV (DCT)', price: 109900, engine: '1.6L Hybrid', trans: 'DCT', fuel: 'Hybrid', roadTax: 210, insurance: 4300 },
+            { name: '1.6 HEV Signature (DCT)', price: 124900, engine: '1.6L Hybrid', trans: 'DCT', fuel: 'Hybrid', roadTax: 210, insurance: 4700 }
+          ],
+          'Sorento': [
+            { name: '2.2 EX (AT)', price: 179900, engine: '2.2L Diesel', trans: '8AT', fuel: 'Diesel', roadTax: 380, insurance: 5500 },
+            { name: '2.2 LX (AT)', price: 199900, engine: '2.2L Diesel', trans: '8AT', fuel: 'Diesel', roadTax: 380, insurance: 6000 },
+            { name: '2.2 GTX (AT)', price: 219900, engine: '2.2L Diesel', trans: '8AT', fuel: 'Diesel', roadTax: 380, insurance: 6500 }
+          ],
+          'EV6': [
+            { name: 'Air (EV)', price: 249900, engine: 'Electric', trans: 'Auto', fuel: 'Electric', roadTax: 0, insurance: 9000 },
+            { name: 'GT-Line (EV)', price: 289900, engine: 'Electric', trans: 'Auto', fuel: 'Electric', roadTax: 0, insurance: 10000 },
+            { name: 'GT (EV)', price: 349900, engine: 'Electric', trans: 'Auto', fuel: 'Electric', roadTax: 0, insurance: 12000 }
+          ]
+        }
       }
     };
 
@@ -1045,7 +1217,12 @@
       'Toyota': { annual: 1500, spareParts: 1200, fuelBase: 0.15 },
       'Honda': { annual: 1400, spareParts: 1100, fuelBase: 0.14 },
       'BMW': { annual: 4000, spareParts: 3000, fuelBase: 0.18 },
-      'Mercedes-Benz': { annual: 4500, spareParts: 3500, fuelBase: 0.19 }
+      'Mercedes-Benz': { annual: 4500, spareParts: 3500, fuelBase: 0.19 },
+      'Nissan': { annual: 1800, spareParts: 1300, fuelBase: 0.14 },
+      'BYD': { annual: 900, spareParts: 700, fuelBase: 0.08 },
+      'Isuzu': { annual: 1600, spareParts: 1100, fuelBase: 0.16 },
+      'Mazda': { annual: 2000, spareParts: 1500, fuelBase: 0.15 },
+      'Kia': { annual: 1700, spareParts: 1200, fuelBase: 0.13 }
     };
 
     function populateBrands() {
@@ -1182,6 +1359,12 @@
       imageEl.style.display = 'none';
       imageEl.src = imageUrl;
       imageContainer.style.display = 'block';
+
+      imageEl.onerror = () => {
+        loadingEl.style.display = 'none';
+        imageEl.style.display = 'none';
+        fallbackEl.style.display = 'flex';
+      };
     }
 
     function calculate() {

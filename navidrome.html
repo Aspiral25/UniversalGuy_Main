@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Navidrome + Aurral Music Stack — Setup &amp; Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0f19;
+    --panel: #12192b;
+    --panel-hover: #18233d;
+    --border: #25304a;
+    --text: #e8eaf2;
+    --muted: #8b93a7;
+    --accent: #6366f1;
+    --accent-hover: #818cf8;
+    --navidrome: #6366f1;
+    --aurral: #22d3ee;
+    --tailscale: #22c55e;
+    --listenbrainz: #f472b6;
+    --client: #fbbf24;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --radius: 14px;
+    --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { color: var(--accent-hover); text-decoration: underline; }
+  code { font-family: 'JetBrains Mono', monospace; background: rgba(255,255,255,0.06); padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.9em; color: var(--aurral); }
+  pre { font-family: 'JetBrains Mono', monospace; }
+
+  /* Top bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11, 15, 25, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1200px; margin: 0 auto; padding: 0.75rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  }
+  .brand { display: flex; align-items: center; gap: 0.75rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.5px; }
+  .brand .dot { width: 8px; height: 8px; background: var(--aurral); border-radius: 50%; box-shadow: 0 0 10px var(--aurral); }
+  .nav-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  .nav-links a { color: var(--muted); font-size: 0.9rem; font-weight: 500; padding: 0.4rem 0; border-bottom: 2px solid transparent; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Header */
+  header {
+    padding: 3rem 1.5rem 2rem;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(99,102,241,0.08) 0%, transparent 60%);
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -1px; margin-bottom: 0.75rem; }
+  header p { color: var(--muted); max-width: 700px; margin: 0 auto 1.25rem; font-size: 1.05rem; }
+  .tags { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+  .tag { padding: 0.35rem 0.85rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.78rem; color: var(--muted); background: var(--panel); }
+
+  /* Layout */
+  .container { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  h2 {
+    font-size: 1.35rem; margin: 2.5rem 0 1rem; display: flex; align-items: center; gap: 0.75rem;
+    color: var(--text); border-bottom: 1px solid var(--border); padding-bottom: 0.6rem;
+  }
+  h2 .num { color: var(--accent); font-weight: 700; }
+  h3 { font-size: 1.1rem; margin: 1.5rem 0 0.75rem; color: var(--text); }
+
+  p { margin: 0.75rem 0; color: var(--text); }
+  ul, ol { margin: 0.75rem 0 0.75rem 1.5rem; color: var(--text); }
+  li { margin: 0.4rem 0; }
+
+  /* Cards */
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow); }
+  .card h3 { margin-top: 0; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+
+  /* Architecture Diagram */
+  .arch-wrap { overflow-x: auto; margin: 1.5rem 0; }
+  .arch-svg { width: 100%; max-width: 980px; display: block; margin: 0 auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
+  .arch-nodes { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
+  .arch-legend { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0.9rem; background: var(--panel-hover); border: 1px solid var(--border); border-radius: 999px; font-size: 0.85rem; color: var(--muted); }
+  .arch-legend .swatch { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* Library comparison cards */
+  .lib-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; margin: 1.5rem 0; }
+  .lib-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; display: flex; flex-direction: column; }
+  .lib-card.music { border-left: 4px solid var(--navidrome); }
+  .lib-card.aurral { border-left: 4px solid var(--aurral); }
+  .lib-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .lib-icon { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; font-size: 1.25rem; flex-shrink: 0; }
+  .lib-icon.music { background: rgba(99,102,241,0.15); color: var(--navidrome); }
+  .lib-icon.aurral { background: rgba(34,211,238,0.15); color: var(--aurral); }
+  .lib-name { font-weight: 700; font-size: 1.05rem; }
+  .lib-id { color: var(--muted); font-size: 0.8rem; font-family: 'JetBrains Mono', monospace; margin-left: auto; }
+  .lib-stat { font-size: 2.1rem; font-weight: 700; margin-bottom: 0.25rem; font-family: 'JetBrains Mono', monospace; }
+  .lib-stat.music { color: var(--navidrome); }
+  .lib-stat.aurral { color: var(--aurral); }
+  .lib-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 1rem; }
+  .lib-path { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--muted); background: rgba(0,0,0,0.25); padding: 0.5rem; border-radius: 6px; word-break: break-all; margin-bottom: 1rem; }
+  .lib-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: auto; }
+  .lib-tag { font-size: 0.72rem; padding: 0.2rem 0.6rem; border-radius: 4px; border: 1px solid var(--border); color: var(--muted); }
+
+  /* Compose viewer */
+  .compose-wrap { background: #0d1117; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin: 1rem 0; box-shadow: var(--shadow); }
+  .compose-header { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1rem; background: #161b22; border-bottom: 1px solid var(--border); }
+  .compose-header .title { font-weight: 600; color: var(--text); font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; }
+  .copy-btn { background: var(--panel-hover); border: 1px solid var(--border); color: var(--text); padding: 0.45rem 0.9rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-family: inherit; }
+  .copy-btn:hover { background: var(--panel); border-color: var(--accent); color: var(--accent); }
+  .copy-btn.copied { color: var(--tailscale); border-color: var(--tailscale); }
+  pre.compose { padding: 1rem; margin: 0; overflow-x: auto; font-size: 0.82rem; line-height: 1.5; }
+  .annotate { color: var(--muted); font-style: italic; }
+
+  /* Callouts */
+  .callout { padding: 1rem 1.25rem; border-radius: 10px; margin: 1rem 0; border-left: 4px solid; font-size: 0.92rem; }
+  .callout.info { background: rgba(99,102,241,0.08); border-color: var(--accent); }
+  .callout.warn { background: rgba(245,158,11,0.08); border-color: var(--warn); }
+  .callout.danger { background: rgba(239,68,68,0.08); border-color: var(--danger); }
+  .callout h4 { margin-bottom: 0.5rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 0.5rem; }
+  .callout p { margin: 0; }
+
+  /* Playbook tabs */
+  .playbook { margin: 1.5rem 0; }
+  .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .tab { padding: 0.6rem 1rem; background: transparent; border: 1px solid transparent; border-bottom: 2px solid transparent; color: var(--muted); cursor: pointer; font-family: inherit; font-size: 0.88rem; border-radius: 6px 6px 0 0; transition: all 0.2s; }
+  .tab:hover { background: var(--panel-hover); color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--panel); }
+  .tabpanel { display: none; background: var(--panel); border: 1px solid var(--border); border-top: none; border-radius: 0 0 var(--radius) var(--radius); padding: 1.25rem; }
+  .tabpanel.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .playbook h4 { color: var(--text); margin: 1rem 0 0.5rem; font-size: 0.95rem; }
+  .playbook ol { margin-left: 1.5rem; }
+  .playbook code { font-size: 0.85rem; }
+  .playbook pre { margin: 0.75rem 0; background: #0d1117; padding: 0.9rem; border-radius: 8px; border: 1px solid var(--border); font-size: 0.8rem; overflow-x: auto; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.88rem; }
+  th, td { padding: 0.7rem 0.85rem; border: 1px solid var(--border); text-align: left; color: var(--text); }
+  th { background: rgba(255,255,255,0.04); font-weight: 600; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.4px; }
+  tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+  .badge { display: inline-block; padding: 0.12rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; border: 1px solid var(--border); color: var(--muted); }
+  .badge.accent { border-color: var(--accent); color: var(--accent); background: rgba(99,102,241,0.1); }
+
+  footer { text-align: center; padding: 2.5rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); }
+  .scroll-top { position: fixed; bottom: 1.5rem; right: 1.5rem; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: #fff; border: none; cursor: pointer; opacity: 0; transition: opacity 0.3s; z-index: 60; font-size: 1.1rem; display: grid; place-items: center; box-shadow: var(--shadow); }
+  .scroll-top.show { opacity: 1; }
+  .scroll-top:hover { background: var(--accent-hover); }
+
+  @media (max-width: 768px) {
+    .nav-links { gap: 1rem; font-size: 0.8rem; }
+    .container { padding: 1.5rem 1rem 3rem; }
+    h2 { font-size: 1.2rem; }
+    .arch-legend { font-size: 0.75rem; padding: 0.3rem 0.7rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="dot"></div>
+      Navidrome + Aurral Music Stack
+    </div>
+    <nav class="nav-links">
+      <a href="#overview" class="active">Overview</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#components">Components</a>
+      <a href="#storage">Storage &amp; Libraries</a>
+      <a href="#compose">Docker Compose</a>
+      <a href="#playbook">Troubleshooting</a>
+    </nav>
+  </div>
+</div>
+
+<header>
+  <h1>Navidrome + Aurral Music Stack</h1>
+  <p>Self-hosted, local-first music streaming and automated music discovery on Windows via Docker Desktop. Lossless FLAC library served by Navidrome, isolated discovery flows by Aurral, centralized scrobbling via ListenBrainz, and secure remote access over Tailscale.</p>
+  <div class="tags">
+    <span class="tag">Windows Host</span>
+    <span class="tag">Docker Desktop</span>
+    <span class="tag badge accent">Subsonic API</span>
+    <span class="tag badge accent">Tailscale</span>
+    <span class="tag badge accent">ListenBrainz</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Overview -->
+  <section id="overview">
+    <h2><span class="num">01</span>System Overview</h2>
+    <div class="card">
+      <p>I run a self-hosted, local-first music streaming and automated music discovery stack on a Windows host using Docker Desktop at <code>C:\docker\music-stack</code>. The goal is to stream my primary lossless FLAC music collection while keeping automated music discovery downloads cleanly isolated in a separate library, with centralized scrobbling and remote access over Tailscale.</p>
+      <h3>Design goals</h3>
+      <ul>
+        <li><strong>Lossless primary library:</strong> FLAC collection indexed and streamed by Navidrome.</li>
+        <li><strong>Isolated discovery:</strong> Aurral recommendation downloads live in a separate library, never mixed with the main collection.</li>
+        <li><strong>Centralized scrobbling:</strong> All plays from Web UI, Psysonic, and Amcfy scrobble to ListenBrainz from the server.</li>
+        <li><strong>Private remote access:</strong> Tailscale mesh VPN streams to Psysonic and Amcfy without exposing ports to the public internet.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Architecture Diagram -->
+  <section id="architecture">
+    <h2><span class="num">02</span>Architecture Flow</h2>
+    <div class="card">
+      <div class="arch-wrap">
+        <svg class="arch-svg" viewBox="0 0 960 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="archTitle archDesc">
+          <title id="archTitle">Music Stack Architecture</title>
+          <desc id="archDesc">Host storage mounts into Navidrome and Aurral containers; Tailscale and ListenBrainz connect containers to clients.</desc>
+          <defs>
+            <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon fill="currentColor" points="0 0, 10 3.5, 0 7" />
+            </marker>
+            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3" result="blur" />
+              <feComposite in="SourceGraphic" in2="blur" operator="over" />
+            </filter>
+          </defs>
+          <style>
+            .node { rx: 12; ry: 12; stroke-width: 2; }
+            .host { fill: #0f172a; stroke: #94a3b8; }
+            .container { fill: #1e293b; stroke: #cbd5e1; }
+            .network { fill: #0f172a; stroke: var(--tailscale); }
+            .client { fill: #1e293b; stroke: var(--client); }
+            .svc { fill: #1e293b; stroke: #94a3b8; }
+            .label { font-family: Inter, sans-serif; font-size: 12px; fill: #e2e8f0; text-anchor: middle; font-weight: 600; }
+            .sub { font-family: Inter, sans-serif; font-size: 10.5px; fill: #94a3b8; text-anchor: middle; }
+            .port { font-family: 'JetBrains Mono', monospace; font-size: 10px; fill: var(--accent); text-anchor: middle; }
+            .edge { stroke: #475569; stroke-width: 1.5; marker-end: url(#arrow); fill: none; }
+            .edge.accent { stroke: var(--accent); stroke-width: 2; }
+            .edge.tailscale { stroke: var(--tailscale); stroke-width: 2; stroke-dasharray: 6 4; }
+            .edge.listenbrainz { stroke: var(--listenbrainz); stroke-width: 2; stroke-dasharray: 4 3; }
+            .edge.client { stroke: var(--client); stroke-width: 1.5; stroke-dasharray: 3 3; }
+          </style>
+
+          <!-- Host box -->
+          <rect x="20" y="40" width="260" height="480" class="node host" />
+          <text x="150" y="62" class="label">Windows Host</text>
+          <text x="150" y="80" class="sub">C:\docker\music-stack · Docker Desktop</text>
+
+          <!-- Storage folders inside host -->
+          <rect x="45" y="100" width="210" height="70" class="node container" style="fill:#111827; stroke:#374151;" />
+          <text x="150" y="122" class="label" style="font-size:11px;">Music Library</text>
+          <text x="150" y="138" class="sub" style="font-size:9.5px;">C:\Users\OptiPlex_25\Music\library</text>
+          <text x="150" y="152" class="sub" style="font-size:9.5px;">2,072 songs · 56.68 GB FLAC</text>
+
+          <rect x="45" y="185" width="210" height="70" class="node container" style="fill:#111827; stroke:#374151;" />
+          <text x="150" y="207" class="label" style="font-size:11px;">Aurral Library</text>
+          <text x="150" y="223" class="sub" style="font-size:9.5px;">C:\Users\OptiPlex_25\Music\aurral</text>
+          <text x="150" y="237" class="sub" style="font-size:9.5px;">25 discovery tracks</text>
+
+          <rect x="45" y="270" width="210" height="70" class="node container" style="fill:#111827; stroke:#374151;" />
+          <text x="150" y="292" class="label" style="font-size:11px;">Navidrome Config / DB</text>
+          <text x="150" y="308" class="sub" style="font-size:9.5px;">C:\ProgramData\Navidrome</text>
+          <text x="150" y="322" class="sub" style="font-size:9.5px;">navidrome.db (SQLite)</text>
+
+          <!-- Navidrome container -->
+          <rect x="330" y="60" width="260" height="200" class="node container" style="fill:#1e1b4b; stroke:var(--navidrome);" />
+          <text x="460" y="88" class="label" style="fill:var(--navidrome);">Navidrome</text>
+          <text x="460" y="108" class="sub">deluan/navidrome:latest</text>
+          <text x="460" y="126" class="port">:4533</text>
+          <text x="460" y="144" class="sub">Primary library · scrobble hub</text>
+          <text x="460" y="162" class="sub" style="font-size:9px;">ND_DATAFOLDER=/config</text>
+          <text x="460" y="178" class="sub" style="font-size:9px;">ND_MUSICFOLDER=/data/library</text>
+
+          <!-- Aurral container -->
+          <rect x="330" y="290" width="260" height="210" class="node container" style="fill:#0b3b4d; stroke:var(--aurral);" />
+          <text x="460" y="318" class="label" style="fill:var(--aurral);">Aurral</text>
+          <text x="460" y="338" class="sub">ghcr.io/lklynet/aurral:latest</text>
+          <text x="460" y="356" class="port">:3001</text>
+          <text x="460" y="374" class="sub">Discovery Flows + playlists</text>
+          <text x="460" y="392" class="sub" style="font-size:9px;">PUID=1000 · PGID=1000</text>
+          <text x="460" y="408" class="sub" style="font-size:9px;">/data/aurral (_flows · _playlists)</text>
+
+          <!-- Network / services -->
+          <rect x="630" y="60" width="310" height="200" class="node network" style="fill:#0f172a; stroke:var(--tailscale);" />
+          <text x="785" y="88" class="label" style="fill:var(--tailscale);">Tailscale Mesh</text>
+          <text x="785" y="108" class="sub">Private VPN — no public ports</text>
+          <text x="785" y="126" class="sub">Remote streaming to clients</text>
+
+          <rect x="630" y="290" width="310" height="130" class="node svc" style="fill:#1c1917; stroke:var(--listenbrainz);" />
+          <text x="785" y="318" class="label" style="fill:var(--listenbrainz);">ListenBrainz</text>
+          <text x="785" y="338" class="sub">Server-side scrobbling</text>
+          <text x="785" y="356" class="sub">ND_LISTENBRAINZ_ENABLED=true</text>
+          <text x="785" y="374" class="sub">Token set in Navidrome env</text>
+
+          <!-- Clients -->
+          <rect x="630" y="445" width="100" height="70" class="node client" style="fill:#1e293b; stroke:var(--client);" />
+          <text x="680" y="467" class="label" style="fill:var(--client); font-size:10.5px;">Web UI</text>
+          <text x="680" y="483" class="sub" style="font-size:9px;">:4533</text>
+          <rect x="745" y="445" width="95" height="70" class="node client" style="fill:#1e293b; stroke:var(--client);" />
+          <text x="792" y="467" class="label" style="fill:var(--client); font-size:10.5px;">Psysonic</text>
+          <text x="792" y="483" class="sub" style="font-size:9px;">Desktop</text>
+          <rect x="855" y="445" width="85" height="70" class="node client" style="fill:#1e293b; stroke:var(--client);" />
+          <text x="897" y="467" class="label" style="fill:var(--client); font-size:10.5px;">Amcfy</text>
+          <text x="897" y="483" class="sub" style="font-size:9px;">Mobile</text>
+
+          <!-- Edges -->
+          <!-- Host storage -> Navidrome -->
+          <line x1="150" y1="170" x2="400" y2="90" class="edge accent" />
+          <line x1="150" y1="305" x2="400" y2="120" class="edge accent" />
+          <!-- Host storage -> Aurral -->
+          <line x1="150" y1="220" x2="400" y2="330" class="edge accent" />
+          <!-- Navidrome -> Tailscale -->
+          <line x1="590" y1="130" x2="630" y2="120" class="edge tailscale" />
+          <!-- Navidrome -> ListenBrainz -->
+          <line x1="590" y1="160" x2="630" y2="330" class="edge listenbrainz" />
+          <!-- Tailscale -> clients -->
+          <line x1="630" y1="180" x2="680" y2="450" class="edge client" />
+          <line x1="630" y1="160" x2="790" y2="450" class="edge client" />
+          <line x1="630" y1="160" x2="895" y2="450" class="edge client" />
+          <!-- Aurral -> Navidrome (playlists scan) -->
+          <line x1="460" y1="290" x2="460" y2="260" class="edge" />
+        </svg>
+      </div>
+      <div class="arch-nodes" style="justify-content:center;">
+        <span class="arch-legend"><span class="swatch" style="background:var(--navidrome);"></span> Navidrome container</span>
+        <span class="arch-legend"><span class="swatch" style="background:var(--aurral);"></span> Aurral container</span>
+        <span class="arch-legend"><span class="swatch" style="background:var(--tailscale);"></span> Tailscale / VPN</span>
+        <span class="arch-legend"><span class="swatch" style="background:var(--listenbrainz);"></span> ListenBrainz scrobble</span>
+        <span class="arch-legend"><span class="swatch" style="background:var(--client);"></span> Client apps</span>
+        <span class="arch-legend"><span class="swatch" style="background:var(--accent);"></span> Storage mount</span>
+      </div>
+      <p class="callout info" style="margin-top:1rem;"><strong>How data flows:</strong> Host folders <code>C:\Users\OptiPlex_25\Music\library</code> and <code>C:\Users\OptiPlex_25\Music\aurral</code> mount read-write into the containers at <code>/data/library</code> and <code>/data/aurral</code>. Navidrome scans both as separate libraries. Aurral writes discovery tracks and <code>.m3u</code> playlists into <code>/data/aurral</code>, which Navidrome indexes under library id 3. All client playback scrobbles to ListenBrainz through Navidrome over Tailscale.</p>
+    </div>
+  </section>
+
+  <!-- Components -->
+  <section id="components">
+    <h2><span class="num">03</span>Core Components &amp; Services</h2>
+    <div class="card-grid">
+      <div class="card">
+        <h3 style="color:var(--navidrome);">Navidrome <span class="badge accent">:4533</span></h3>
+        <p><strong>Role:</strong> Primary Subsonic-compatible music server, library indexer, and centralized scrobbling hub.</p>
+        <p><strong>Image:</strong> <code>deluan/navidrome:latest</code></p>
+        <p><strong>Config &amp; DB:</strong> <code>C:/ProgramData/Navidrome</code> &rarr; <code>/config</code> (<code>navidrome.db</code> SQLite)</p>
+        <h4 style="margin-top:1rem; font-size:0.9rem; color:var(--muted);">Key env vars</h4>
+        <ul style="list-style:none; margin:0.5rem 0;">
+          <li>ND_DATAFOLDER: <code>/config</code></li>
+          <li>ND_MUSICFOLDER: <code>/data/library</code></li>
+          <li>ND_AUTOIMPORTPLAYLISTS: <code>true</code></li>
+          <li>ND_SCANNER_PURGEMISSING: <code>always</code></li>
+          <li>ND_LASTFM_ENABLED: <code>false</code></li>
+          <li>ND_LISTENBRAINZ_ENABLED: <code>true</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--aurral);">Aurral <span class="badge accent">:3001</span></h3>
+        <p><strong>Role:</strong> Automated music recommendation &amp; discovery engine ("Flows" and playlists).</p>
+        <p><strong>Image:</strong> <code>ghcr.io/lklynet/aurral:latest</code></p>
+        <p><strong>Config:</strong> <code>./aurral-config</code> &rarr; <code>/config</code></p>
+        <h4 style="margin-top:1rem; font-size:0.9rem; color:var(--muted);">Output under /data/aurral</h4>
+        <ul style="list-style:none; margin:0.5rem 0;">
+          <li><code>_flows/<flow-uuid>/<Artist>/<Album>/<track>.m4a</code></li>
+          <li><code>_playlists/Discover.m3u</code></li>
+          <li><code>_playlists/Discover.webp</code></li>
+        </ul>
+        <p style="font-size:0.85rem; color:var(--muted); margin-top:0.75rem;">Fetches recommended tracks (~127 kbps .m4a via yt-dlp).</p>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--client);">Clients &amp; Playback <span class="badge accent">Subsonic API</span></h3>
+        <ul style="list-style:none; margin:0.5rem 0;">
+          <li><strong>Navidrome Web UI</strong> — browser management &amp; playback (<code>:4533</code>)</li>
+          <li><strong>Psysonic</strong> — desktop Subsonic client</li>
+          <li><strong>Amcfy</strong> — mobile/remote Subsonic client</li>
+        </ul>
+        <p class="callout info" style="margin-top:1rem;"><strong>Scrobbling:</strong> ListenBrainz is configured server-side in Navidrome, so every play from Psysonic, Amcfy, and the Web UI scrobbles automatically — no per-client setup.</p>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--tailscale);">Networking &amp; Remote <span class="badge accent">Tailscale</span></h3>
+        <p>Tailscale provides a private mesh VPN for secure remote streaming to Psysonic and Amcfy without exposing ports to the public internet.</p>
+        <h4 style="margin-top:1rem; font-size:0.9rem; color:var(--muted);">Access URLs</h4>
+        <ul style="list-style:none; margin:0.5rem 0;">
+          <li>Local: <code>http://127.0.0.1:4533</code></li>
+          <li>Aurral: <code>http://127.0.0.1:3001</code></li>
+          <li>Remote: via Tailscale IP of the host</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Storage & Libraries -->
+  <section id="storage">
+    <h2><span class="num">04</span>Storage &amp; Library Isolation</h2>
+    <div class="card">
+      <h3>Host Root &amp; Container Mounts</h3>
+      <table>
+        <thead><tr><th>Host Path</th><th>Container Path</th><th>Mode</th><th>Serves</th></tr></thead>
+        <tbody>
+          <tr><td><code>C:\Users\OptiPlex_25\Music\library</code></td><td><code>/data/library</code></td><td>ro</td><td>Navidrome Library 1 — "Music Library"</td></tr>
+          <tr><td><code>C:\Users\OptiPlex_25\Music\aurral</code></td><td><code>/data/aurral</code></td><td>ro</td><td>Navidrome Library 3 — "aurral"</td></tr>
+          <tr><td><code>C:\ProgramData\Navidrome</code></td><td><code>/config</code></td><td>rw</td><td>Navidrome config + navidrome.db</td></tr>
+          <tr><td><code>./aurral-config</code></td><td><code>/config</code></td><td>rw</td><td>Aurral config</td></tr>
+        </tbody>
+      </table>
+      <p class="callout info"><strong>Why separate mounts:</strong> Navidrome does not deduplicate across separate libraries. Splitting volumes into explicit <code>/data/library</code> and <code>/data/aurral</code> subfolders keeps the lossless collection and discovery tracks strictly separated and prevents duplicate album cards.</p>
+    </div>
+
+    <h3>Library Comparison</h3>
+    <div class="lib-grid">
+      <div class="lib-card music">
+        <div class="lib-head">
+          <div class="lib-icon music">🎵</div>
+          <div>
+            <div class="lib-name">Music Library</div>
+            <div class="lib-id">library id = 1</div>
+          </div>
+        </div>
+        <div class="lib-stat music">2,072</div>
+        <div class="lib-sub">songs · 370 albums · 56.68 GB</div>
+        <div class="lib-path">/data/library</div>
+        <div class="lib-tags">
+          <span class="lib-tag">Primary</span>
+          <span class="lib-tag">Lossless FLAC</span>
+          <span class="lib-tag">Main collection</span>
+        </div>
+      </div>
+      <div class="lib-card aurral">
+        <div class="lib-head">
+          <div class="lib-icon aurral">🔍</div>
+          <div>
+            <div class="lib-name">aurral</div>
+            <div class="lib-id">library id = 3</div>
+          </div>
+        </div>
+        <div class="lib-stat aurral">25</div>
+        <div class="lib-sub">songs · Discovery Flows</div>
+        <div class="lib-path">/data/aurral</div>
+        <div class="lib-tags">
+          <span class="lib-tag">Isolated</span>
+          <span class="lib-tag">.m4a (~127 kbps)</span>
+          <span class="lib-tag">.m3u playlists</span>
+        </div>
+      </div>
+    </div>
+    <p class="callout warn"><strong>Isolation rule:</strong> Keep Aurral's output inside <code>/data/aurral</code> only. Never point both libraries at the same parent folder (e.g. <code>C:\Users\OptiPlex_25\Music:/data</code>) — that caused the stale-row duplication bug described in the playbook.</p>
+  </section>
+
+  <!-- Docker Compose -->
+  <section id="compose">
+    <h2><span class="num">05</span>Docker Compose</h2>
+    <div class="card">
+      <p>Sanitized <code>docker-compose.yml</code> for <code>C:\docker\music-stack</code>. Volumes map Windows host paths into the containers. <code>ND_*</code> variables drive Navidrome behavior; ListenBrainz is enabled server-side.</p>
+      <div class="compose-wrap">
+        <div class="compose-header">
+          <div class="title">docker-compose.yml <span class="badge accent">copy to clipboard</span></div>
+          <button class="copy-btn" id="copyCompose" title="Copy to clipboard">Copy</button>
+        </div>
+        <pre class="compose" id="composeCode"><code>services:
+  navidrome:
+    image: deluan/navidrome:latest
+    container_name: navidrome
+    restart: unless-stopped
+    ports:
+      - "4533:4533"
+    environment:
+      ND_DATAFOLDER: /config
+      ND_MUSICFOLDER: /data/library
+      ND_AUTOIMPORTPLAYLISTS: "true"
+      ND_SCANNER_PURGEMISSING: "always"
+      ND_LASTFM_ENABLED: "false"
+      ND_LISTENBRAINZ_ENABLED: "true"
+      # ND_LISTENBRAINZ_TOKEN: your_token_here
+    volumes:
+      - C:/ProgramData/Navidrome:/config
+      - C:/Users/OptiPlex_25/Music/library:/data/library
+      - C:/Users/OptiPlex_25/Music/aurral:/data/aurral
+
+  aurral:
+    image: ghcr.io/lklynet/aurral:latest
+    container_name: aurral
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      PUID: 1000
+      PGID: 1000
+    volumes:
+      - ./aurral-config:/config
+      - C:/Users/OptiPlex_25/Music/aurral:/data/aurral</code></pre>
+      </div>
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
+        <span class="badge">ND_DATAFOLDER</span> config + SQLite DB
+        <span class="badge">ND_MUSICFOLDER</span> primary FLAC library
+        <span class="badge">ND_AUTOIMPORTPLAYLISTS</span> import .m3u on scan
+        <span class="badge">ND_SCANNER_PURGEMISSING=always</span> remove missing files
+        <span class="badge">ND_LISTENBRAINZ_ENABLED=true</span> server-side scrobble
+        <span class="badge">PUID/PGID=1000</span> Aurral file ownership
+      </div>
+      <div class="playbook" style="margin-top:1.5rem;">
+        <h3>Windows path notes</h3>
+        <p>Docker Desktop on Windows mounts host paths using forward slashes: <code>C:/Users/OptiPlex_25/Music/library</code>. Inside the container these become Linux-style absolute paths (<code>/data/library</code>). Avoid mixing a parent mount (<code>C:\Users\OptiPlex_25\Music:/data</code>) with explicit subfolder mounts — overlapping mounts left stale <code>library_id = 3</code> rows in <code>navidrome.db</code> (see Troubleshooting).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Troubleshooting Playbook -->
+  <section id="playbook">
+    <h2><span class="num">06</span>Troubleshooting &amp; Maintenance Playbook</h2>
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" data-panel="panel-sqlite">SQLite library_id cleanup</button>
+        <button class="tab" data-panel="panel-paths">Linux vs Windows paths</button>
+        <button class="tab" data-panel="panel-psysonic">Psysonic stream probing</button>
+        <button class="tab" data-panel="panel-maintenance">Maintenance commands</button>
+      </div>
+
+      <div class="tabpanel active" id="panel-sqlite">
+        <h4>Legacy migration &amp; stale <code>library_id = 3</code> rows</h4>
+        <p>Migrated from a native Windows install. <code>navidrome.ini</code> is an unused leftover — Docker ignores it in favor of <code>ND_*</code> environment variables. A previous overlapping parent mount (<code>C:\Users\OptiPlex_25\Music:/data</code>) cached <code>2,072</code> stale <code>media_file</code> and <code>album</code> rows under <code>library_id = 3</code> in <code>navidrome.db</code>, making the <code>aurral</code> library read <code>2,097</code> songs / <code>56.76 GB</code>.</p>
+        <h4>Fix</h4>
+        <ol>
+          <li>Stop the Navidrome container: <code>docker compose stop navidrome</code></li>
+          <li>Open <code>C:\ProgramData\Navidrome\navidrome.db</code> with Python <code>sqlite3</code>.</li>
+          <li>Delete stale rows for library 3:</li>
+        </ol>
+        <pre><code>import sqlite3
+con = sqlite3.connect(r"C:\ProgramData\Navidrome\navidrome.db")
+cur = con.cursor()
+cur.execute("DELETE FROM media_file WHERE library_id = 3")
+cur.execute("DELETE FROM album WHERE library_id = 3")
+con.commit()
+con.close()</code></pre>
+        <ol start="4">
+          <li>Restart the container: <code>docker compose start navidrome</code></li>
+          <li>Run a <strong>Full Scan</strong> in Navidrome Settings.</li>
+        </ol>
+        <p><strong>Result:</strong> Music Library restored to <code>2,072</code> songs; <code>aurral</code> restored to <code>25</code> songs.</p>
+      </div>
+
+      <div class="tabpanel" id="panel-paths">
+        <h4>Linux vs. Windows path rules inside Docker</h4>
+        <ul>
+          <li>Host volume source: use forward slashes — <code>C:/Users/OptiPlex_25/Music/library</code>.</li>
+          <li>Container target: Linux-style absolute path — <code>/data/library</code>.</li>
+          <li>Navidrome reads tags from files; it does not deduplicate across libraries — keep <code>/data/library</code> and <code>/data/aurral</code> disjoint.</li>
+          <li>Do <strong>not</strong> mount <code>C:\Users\OptiPlex_25\Music:/data</code> alongside explicit subfolder mounts; overlapping parent mounts caused the stale-row duplication.</li>
+          <li><code>navidrome.ini</code> from the old native Windows setup is ignored by the Docker container.</li>
+        </ul>
+      </div>
+
+      <div class="tabpanel" id="panel-psysonic">
+        <h4>Psysonic stream probing / playback</h4>
+        <p>Playing Aurral's <code>.m4a</code> discovery tracks in Psysonic can surface <code>format probe failed</code> if:</p>
+        <ul>
+          <li>Psysonic has stale track IDs cached after a Navidrome database reset — refresh the client library.</li>
+          <li>Psysonic's decoder rejects a specific <code>yt-dlp</code> <code>.m4a</code> container / transcode profile — check transcoding settings or file integrity.</li>
+        </ul>
+        <p class="callout warn"><strong>Workaround:</strong> refresh Psysonic's library, verify the <code>.m4a</code> file plays elsewhere, and confirm Navidrome transcoding is configured for the client profile.</p>
+      </div>
+
+      <div class="tabpanel" id="panel-maintenance">
+        <h4>Maintenance commands</h4>
+        <pre><code># View logs
+docker compose logs -f navidrome
+docker compose logs -f aurral
+
+# Restart services
+docker compose restart navidrome
+docker compose restart aurral
+
+# Pull latest images &amp; recreate
+docker compose pull
+docker compose up -d
+
+# Stop stack
+docker compose down</code></pre>
+        <h4>Backups</h4>
+        <ul>
+          <li>Back up <code>C:\ProgramData\Navidrome</code> — contains <code>navidrome.db</code>, playlists, and settings.</li>
+          <li>Back up your FLAC music files separately (read-only to Navidrome).</li>
+          <li>Aurral config lives in <code>./aurral-config</code> next to the compose file.</li>
+        </ul>
+        <p class="callout danger"><strong>Security:</strong> Never expose Navidrome or Aurral ports directly to the public internet. Use Tailscale (or WireGuard) for remote access instead of port forwarding.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<button class="scroll-top" id="scrollTop" aria-label="Scroll to top">↑</button>
+
+<footer>
+  Navidrome + Aurral Music Stack · Homelab setup &amp; architecture · <a href="index.html" style="color:var(--muted); text-decoration:underline;">← Back to UniversalGuy Dev Hub</a>
+</footer>
+
+<script>
+  // Tab navigation
+  const tabs = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.tabpanel');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.panel).classList.add('active');
+    });
+  });
+
+  // Active section highlight on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => {
+          l.classList.toggle('active', l.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { threshold: 0.25 });
+  sections.forEach(s => observer.observe(s));
+
+  // Copy compose
+  const btn = document.getElementById('copyCompose');
+  const code = document.getElementById('composeCode').innerText;
+  btn.addEventListener('click', () => {
+    navigator.clipboard.writeText(code).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  });
+
+  // Scroll top
+  const scrollBtn = document.getElementById('scrollTop');
+  window.addEventListener('scroll', () => {
+    scrollBtn.classList.toggle('show', window.scrollY > 300);
+  });
+  scrollBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+</body>
+</html>

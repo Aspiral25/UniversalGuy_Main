@@ -1439,6 +1439,28 @@
         },
         iframeSrc: 'familytree.html',
         hasIframe: true
+      },
+      {
+        id: 'navidrome-server',
+        label: 'Navidrome Music Server',
+        section: 'Homelab',
+        docs: {
+          title: 'Navidrome + Aurral Music Stack',
+          description: 'Self-hosted, local-first music streaming and automated music discovery on Windows via Docker Desktop. Lossless FLAC library served by Navidrome, isolated discovery flows by Aurral, centralized scrobbling via ListenBrainz, and secure remote access over Tailscale.',
+          techStack: ['Navidrome', 'Aurral', 'Docker Desktop', 'Tailscale', 'ListenBrainz', 'Windows'],
+          features: [
+            'Primary lossless FLAC library: 2,072 songs / 370 albums / 56.68 GB (library id 1)',
+            'Isolated Aurral discovery library: 25 tracks in /data/aurral (library id 3)',
+            'Subsonic-compatible playback via Web UI, Psysonic (desktop), and Amcfy (mobile)',
+            'Server-side ListenBrainz scrobbling — no per-client setup',
+            'Private remote streaming over Tailscale mesh VPN (no public ports)',
+            'Multi-library isolation to prevent duplicate album cards'
+          ],
+          formulas: [],
+          notes: 'Docker Compose stacks Navidrome (deluan/navidrome:latest on :4533) and Aurral (ghcr.io/lklynet/aurral:latest on :3001). Host mounts: C:\\Users\\OptiPlex_25\\Music\\library → /data/library and C:\\Users\\OptiPlex_25\\Music\\aurral → /data/aurral. Config + SQLite DB at C:\\ProgramData\\Navidrome → /config. See navidrome.html for the full step-by-step guide, architecture diagram, and troubleshooting playbook.'
+        },
+        iframeSrc: 'navidrome.html',
+        hasIframe: true
       }
     ];
 
