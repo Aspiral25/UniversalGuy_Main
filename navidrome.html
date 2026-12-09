@@ -160,6 +160,21 @@
   .scroll-top.show { opacity: 1; }
   .scroll-top:hover { background: var(--accent-hover); }
 
+  /* Step cards */
+  .steps-grid { display: grid; gap: 1rem; margin: 1rem 0; }
+  .step { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .step-header { display: flex; align-items: center; padding: 1rem 1.25rem; background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border); cursor: pointer; gap: 0.85rem; }
+  .step-header:hover { background: var(--panel-hover); }
+  .step-number { width: 30px; height: 30px; background: var(--accent); color: #fff; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 0.85rem; flex-shrink: 0; }
+  .step-title { font-weight: 600; font-size: 0.95rem; color: var(--text); flex: 1; }
+  .step-content { padding: 1.1rem 1.25rem; display: none; border-top: 1px solid var(--border); animation: fadeIn 0.3s ease; }
+  .step-content.open { display: block; }
+  .step.open .step-content { display: block; }
+  .checklist { list-style: none; margin: 0.75rem 0; }
+  .checklist li { padding: 0.4rem 0; display: flex; align-items: flex-start; gap: 0.75rem; }
+  .checklist li::before { content: "❐"; color: var(--accent); font-weight: 700; flex-shrink: 0; }
+  .cmd { background: #0d1117; color: #e2e8f0; }
+
   @media (max-width: 768px) {
     .nav-links { gap: 1rem; font-size: 0.8rem; }
     .container { padding: 1.5rem 1rem 3rem; }
@@ -182,6 +197,8 @@
       <a href="#components">Components</a>
       <a href="#storage">Storage &amp; Libraries</a>
       <a href="#compose">Docker Compose</a>
+      <a href="#setup">Setup Steps</a>
+      <a href="#bluecaster">LDAC Bluetooth Audio</a>
       <a href="#playbook">Troubleshooting</a>
     </nav>
   </div>
@@ -221,122 +238,223 @@
     <h2><span class="num">02</span>Architecture Flow</h2>
     <div class="card">
       <div class="arch-wrap">
-        <svg class="arch-svg" viewBox="0 0 960 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="archTitle archDesc">
+        <svg class="arch-svg" viewBox="0 0 1040 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="archTitle archDesc">
           <title id="archTitle">Music Stack Architecture</title>
           <desc id="archDesc">Host storage mounts into Navidrome and Aurral containers; Tailscale and ListenBrainz connect containers to clients.</desc>
           <defs>
-            <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-              <polygon fill="currentColor" points="0 0, 10 3.5, 0 7" />
-            </marker>
-            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="3" result="blur" />
+            <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" fill="#334155" opacity="0.45" />
+            </pattern>
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#090d16" />
+              <stop offset="100%" stop-color="#0f172a" />
+            </linearGradient>
+            <linearGradient id="naviGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1e1b4b" stop-opacity="0.95" />
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0.95" />
+            </linearGradient>
+            <linearGradient id="aurralGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#083344" stop-opacity="0.95" />
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0.95" />
+            </linearGradient>
+            <linearGradient id="tailscaleGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#064e3b" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0.95" />
+            </linearGradient>
+            <linearGradient id="lbGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#431407" stop-opacity="0.65" />
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0.95" />
+            </linearGradient>
+            <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+              <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.45" />
+            </filter>
+            <filter id="dotGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="2.5" result="blur" />
               <feComposite in="SourceGraphic" in2="blur" operator="over" />
             </filter>
+            <marker id="arrow-default" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon fill="#94a3b8" points="0 0, 8 3, 0 6" />
+            </marker>
+            <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon fill="var(--accent, #38bdf8)" points="0 0, 8 3, 0 6" />
+            </marker>
+            <marker id="arrow-tailscale" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon fill="var(--tailscale, #34d399)" points="0 0, 8 3, 0 6" />
+            </marker>
+            <marker id="arrow-listenbrainz" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon fill="var(--listenbrainz, #fb923c)" points="0 0, 8 3, 0 6" />
+            </marker>
+            <marker id="arrow-client" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon fill="var(--client, #c084fc)" points="0 0, 8 3, 0 6" />
+            </marker>
           </defs>
           <style>
-            .node { rx: 12; ry: 12; stroke-width: 2; }
-            .host { fill: #0f172a; stroke: #94a3b8; }
-            .container { fill: #1e293b; stroke: #cbd5e1; }
-            .network { fill: #0f172a; stroke: var(--tailscale); }
-            .client { fill: #1e293b; stroke: var(--client); }
-            .svc { fill: #1e293b; stroke: #94a3b8; }
-            .label { font-family: Inter, sans-serif; font-size: 12px; fill: #e2e8f0; text-anchor: middle; font-weight: 600; }
-            .sub { font-family: Inter, sans-serif; font-size: 10.5px; fill: #94a3b8; text-anchor: middle; }
-            .port { font-family: 'JetBrains Mono', monospace; font-size: 10px; fill: var(--accent); text-anchor: middle; }
-            .edge { stroke: #475569; stroke-width: 1.5; marker-end: url(#arrow); fill: none; }
-            .edge.accent { stroke: var(--accent); stroke-width: 2; }
-            .edge.tailscale { stroke: var(--tailscale); stroke-width: 2; stroke-dasharray: 6 4; }
-            .edge.listenbrainz { stroke: var(--listenbrainz); stroke-width: 2; stroke-dasharray: 4 3; }
-            .edge.client { stroke: var(--client); stroke-width: 1.5; stroke-dasharray: 3 3; }
+            .svg-bg { fill: url(#bgGrad); rx: 16; ry: 16; }
+            .zone-box { fill: rgba(15, 23, 42, 0.55); stroke: #334155; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 14; ry: 14; }
+            .zone-title { font-family: 'JetBrains Mono', monospace; font-size: 10px; fill: #64748b; letter-spacing: 1.2px; font-weight: 700; text-transform: uppercase; }
+            .card-node { rx: 12; ry: 12; stroke-width: 1.5; filter: url(#cardShadow); }
+            .sub-card { fill: #111827; stroke: #273549; stroke-width: 1.2; rx: 9; ry: 9; }
+            .title-text { font-family: Inter, system-ui, sans-serif; font-size: 13.5px; fill: #f8fafc; font-weight: 700; }
+            .sub-text { font-family: Inter, system-ui, sans-serif; font-size: 11px; fill: #94a3b8; }
+            .mono-text { font-family: 'JetBrains Mono', monospace; font-size: 10px; fill: #cbd5e1; }
+            .path-text { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; fill: #7dd3fc; }
+            .pill-bg { fill: rgba(15, 23, 42, 0.85); stroke: #334155; stroke-width: 1; rx: 5; ry: 5; }
+            .port-pill { fill: rgba(56, 189, 248, 0.12); stroke: var(--accent, #38bdf8); stroke-width: 1; rx: 5; ry: 5; }
+            .port-text { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; fill: var(--accent, #38bdf8); font-weight: 700; text-anchor: middle; }
+            .edge { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+            .edge-accent { stroke: var(--accent, #38bdf8); marker-end: url(#arrow-accent); }
+            .edge-tailscale { stroke: var(--tailscale, #34d399); stroke-dasharray: 5 4; marker-end: url(#arrow-tailscale); }
+            .edge-lb { stroke: var(--listenbrainz, #fb923c); stroke-dasharray: 4 3; marker-end: url(#arrow-listenbrainz); }
+            .edge-client { stroke: var(--client, #c084fc); stroke-dasharray: 3 3; marker-end: url(#arrow-client); }
+            .edge-sync { stroke: #94a3b8; marker-end: url(#arrow-default); }
+            .edge-badge-bg { fill: #0f172a; stroke-width: 1.2; rx: 8; ry: 8; }
+            .edge-badge-txt { font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 600; text-anchor: middle; }
           </style>
-
-          <!-- Host box -->
-          <rect x="20" y="40" width="260" height="480" class="node host" />
-          <text x="150" y="62" class="label">Windows Host</text>
-          <text x="150" y="80" class="sub">C:\docker\music-stack · Docker Desktop</text>
-
-          <!-- Storage folders inside host -->
-          <rect x="45" y="100" width="210" height="70" class="node container" style="fill:#111827; stroke:#374151;" />
-          <text x="150" y="122" class="label" style="font-size:11px;">Music Library</text>
-          <text x="150" y="138" class="sub" style="font-size:9.5px;">C:\Users\OptiPlex_25\Music\library</text>
-          <text x="150" y="152" class="sub" style="font-size:9.5px;">2,072 songs · 56.68 GB FLAC</text>
-
-          <rect x="45" y="185" width="210" height="70" class="node container" style="fill:#111827; stroke:#374151;" />
-          <text x="150" y="207" class="label" style="font-size:11px;">Aurral Library</text>
-          <text x="150" y="223" class="sub" style="font-size:9.5px;">C:\Users\OptiPlex_25\Music\aurral</text>
-          <text x="150" y="237" class="sub" style="font-size:9.5px;">25 discovery tracks</text>
-
-          <rect x="45" y="270" width="210" height="70" class="node container" style="fill:#111827; stroke:#374151;" />
-          <text x="150" y="292" class="label" style="font-size:11px;">Navidrome Config / DB</text>
-          <text x="150" y="308" class="sub" style="font-size:9.5px;">C:\ProgramData\Navidrome</text>
-          <text x="150" y="322" class="sub" style="font-size:9.5px;">navidrome.db (SQLite)</text>
-
-          <!-- Navidrome container -->
-          <rect x="330" y="60" width="260" height="200" class="node container" style="fill:#1e1b4b; stroke:var(--navidrome);" />
-          <text x="460" y="88" class="label" style="fill:var(--navidrome);">Navidrome</text>
-          <text x="460" y="108" class="sub">deluan/navidrome:latest</text>
-          <text x="460" y="126" class="port">:4533</text>
-          <text x="460" y="144" class="sub">Primary library · scrobble hub</text>
-          <text x="460" y="162" class="sub" style="font-size:9px;">ND_DATAFOLDER=/config</text>
-          <text x="460" y="178" class="sub" style="font-size:9px;">ND_MUSICFOLDER=/data/library</text>
-
-          <!-- Aurral container -->
-          <rect x="330" y="290" width="260" height="210" class="node container" style="fill:#0b3b4d; stroke:var(--aurral);" />
-          <text x="460" y="318" class="label" style="fill:var(--aurral);">Aurral</text>
-          <text x="460" y="338" class="sub">ghcr.io/lklynet/aurral:latest</text>
-          <text x="460" y="356" class="port">:3001</text>
-          <text x="460" y="374" class="sub">Discovery Flows + playlists</text>
-          <text x="460" y="392" class="sub" style="font-size:9px;">PUID=1000 · PGID=1000</text>
-          <text x="460" y="408" class="sub" style="font-size:9px;">/data/aurral (_flows · _playlists)</text>
-
-          <!-- Network / services -->
-          <rect x="630" y="60" width="310" height="200" class="node network" style="fill:#0f172a; stroke:var(--tailscale);" />
-          <text x="785" y="88" class="label" style="fill:var(--tailscale);">Tailscale Mesh</text>
-          <text x="785" y="108" class="sub">Private VPN — no public ports</text>
-          <text x="785" y="126" class="sub">Remote streaming to clients</text>
-
-          <rect x="630" y="290" width="310" height="130" class="node svc" style="fill:#1c1917; stroke:var(--listenbrainz);" />
-          <text x="785" y="318" class="label" style="fill:var(--listenbrainz);">ListenBrainz</text>
-          <text x="785" y="338" class="sub">Server-side scrobbling</text>
-          <text x="785" y="356" class="sub">ND_LISTENBRAINZ_ENABLED=true</text>
-          <text x="785" y="374" class="sub">Token set in Navidrome env</text>
-
-          <!-- Clients -->
-          <rect x="630" y="445" width="100" height="70" class="node client" style="fill:#1e293b; stroke:var(--client);" />
-          <text x="680" y="467" class="label" style="fill:var(--client); font-size:10.5px;">Web UI</text>
-          <text x="680" y="483" class="sub" style="font-size:9px;">:4533</text>
-          <rect x="745" y="445" width="95" height="70" class="node client" style="fill:#1e293b; stroke:var(--client);" />
-          <text x="792" y="467" class="label" style="fill:var(--client); font-size:10.5px;">Psysonic</text>
-          <text x="792" y="483" class="sub" style="font-size:9px;">Desktop</text>
-          <rect x="855" y="445" width="85" height="70" class="node client" style="fill:#1e293b; stroke:var(--client);" />
-          <text x="897" y="467" class="label" style="fill:var(--client); font-size:10.5px;">Amcfy</text>
-          <text x="897" y="483" class="sub" style="font-size:9px;">Mobile</text>
-
-          <!-- Edges -->
-          <!-- Host storage -> Navidrome -->
-          <line x1="150" y1="170" x2="400" y2="90" class="edge accent" />
-          <line x1="150" y1="305" x2="400" y2="120" class="edge accent" />
-          <!-- Host storage -> Aurral -->
-          <line x1="150" y1="220" x2="400" y2="330" class="edge accent" />
-          <!-- Navidrome -> Tailscale -->
-          <line x1="590" y1="130" x2="630" y2="120" class="edge tailscale" />
-          <!-- Navidrome -> ListenBrainz -->
-          <line x1="590" y1="160" x2="630" y2="330" class="edge listenbrainz" />
-          <!-- Tailscale -> clients -->
-          <line x1="630" y1="180" x2="680" y2="450" class="edge client" />
-          <line x1="630" y1="160" x2="790" y2="450" class="edge client" />
-          <line x1="630" y1="160" x2="895" y2="450" class="edge client" />
-          <!-- Aurral -> Navidrome (playlists scan) -->
-          <line x1="460" y1="290" x2="460" y2="260" class="edge" />
+          <rect x="0" y="0" width="1040" height="600" class="svg-bg" />
+          <rect x="0" y="0" width="1040" height="600" fill="url(#dotGrid)" rx="16" />
+          <rect x="24" y="24" width="290" height="552" class="zone-box" />
+          <text x="42" y="48" class="zone-title">01 · Windows Host Storage</text>
+          <text x="42" y="68" class="title-text">OptiPlex_25 · Docker Desktop</text>
+          <text x="42" y="84" class="mono-text" style="fill:#64748b;">C:\docker\music-stack</text>
+          <g transform="translate(40, 106)">
+            <rect width="258" height="112" class="sub-card" />
+            <rect x="14" y="14" width="8" height="8" rx="4" fill="var(--accent, #38bdf8)" filter="url(#dotGlow)" />
+            <text x="30" y="22" class="title-text" style="font-size:12.5px;">Music Library</text>
+            <rect x="14" y="34" width="230" height="22" class="pill-bg" />
+            <text x="22" y="48" class="path-text">C:\Users\OptiPlex_25\Music\library</text>
+            <text x="14" y="75" class="sub-text">2,072 lossless tracks · 56.68 GB FLAC</text>
+            <text x="14" y="95" class="mono-text" style="fill:#64748b;">Mount → /data/library (RO/RW)</text>
+          </g>
+          <g transform="translate(40, 236)">
+            <rect width="258" height="112" class="sub-card" />
+            <rect x="14" y="14" width="8" height="8" rx="4" fill="var(--navidrome, #818cf8)" filter="url(#dotGlow)" />
+            <text x="30" y="22" class="title-text" style="font-size:12.5px;">Navidrome Config &amp; DB</text>
+            <rect x="14" y="34" width="230" height="22" class="pill-bg" />
+            <text x="22" y="48" class="path-text">C:\ProgramData\Navidrome</text>
+            <text x="14" y="75" class="sub-text">navidrome.db (SQLite index &amp; cache)</text>
+            <text x="14" y="95" class="mono-text" style="fill:#64748b;">Mount → /config</text>
+          </g>
+          <g transform="translate(40, 366)">
+            <rect width="258" height="118" class="sub-card" />
+            <rect x="14" y="14" width="8" height="8" rx="4" fill="var(--aurral, #22d3ee)" filter="url(#dotGlow)" />
+            <text x="30" y="22" class="title-text" style="font-size:12.5px;">Aurral Discovery Library</text>
+            <rect x="14" y="34" width="230" height="22" class="pill-bg" />
+            <text x="22" y="48" class="path-text">C:\Users\OptiPlex_25\Music\aurral</text>
+            <text x="14" y="75" class="sub-text">25 discovery tracks + .m3u playlists</text>
+            <text x="14" y="95" class="mono-text" style="fill:#64748b;">Mount → /data/aurral (Library ID 3)</text>
+          </g>
+          <rect x="366" y="24" width="300" height="552" class="zone-box" />
+          <text x="384" y="48" class="zone-title">02 · Docker Containers</text>
+          <g transform="translate(384, 72)">
+            <rect width="264" height="214" class="card-node" fill="url(#naviGrad)" stroke="var(--navidrome, #818cf8)" />
+            <circle cx="22" cy="24" r="5" fill="var(--navidrome, #818cf8)" filter="url(#dotGlow)" />
+            <text x="35" y="29" class="title-text" style="fill:var(--navidrome, #a5b4fc); font-size:15px;">Navidrome</text>
+            <rect x="196" y="13" width="52" height="22" class="port-pill" />
+            <text x="222" y="28" class="port-text">:4533</text>
+            <text x="16" y="50" class="mono-text" style="fill:#94a3b8;">deluan/navidrome:latest</text>
+            <line x1="16" y1="62" x2="248" y2="62" stroke="#312e81" stroke-width="1" />
+            <text x="16" y="82" class="sub-text" style="fill:#e2e8f0;">Primary Subsonic server &amp; scrobble hub</text>
+            <rect x="16" y="96" width="232" height="22" class="pill-bg" />
+            <text x="24" y="110" class="mono-text">ND_DATAFOLDER=/config</text>
+            <rect x="16" y="124" width="232" height="22" class="pill-bg" />
+            <text x="24" y="138" class="mono-text">ND_MUSICFOLDER=/data/library</text>
+            <rect x="16" y="152" width="232" height="22" class="pill-bg" />
+            <text x="24" y="166" class="mono-text">ND_LISTENBRAINZ_ENABLED=true</text>
+            <text x="16" y="196" class="mono-text" style="fill:#818cf8; font-size:9.5px;">● Indexes /data/library + /data/aurral</text>
+          </g>
+          <g transform="translate(384, 344)">
+            <rect width="264" height="210" class="card-node" fill="url(#aurralGrad)" stroke="var(--aurral, #22d3ee)" />
+            <circle cx="22" cy="24" r="5" fill="var(--aurral, #22d3ee)" filter="url(#dotGlow)" />
+            <text x="35" y="29" class="title-text" style="fill:var(--aurral, #67e8f9); font-size:15px;">Aurral</text>
+            <rect x="196" y="13" width="52" height="22" class="port-pill" style="stroke:var(--aurral, #22d3ee);" />
+            <text x="222" y="28" class="port-text" style="fill:var(--aurral, #22d3ee);">:3001</text>
+            <text x="16" y="50" class="mono-text" style="fill:#94a3b8;">ghcr.io/lklynet/aurral:latest</text>
+            <line x1="16" y1="62" x2="248" y2="62" stroke="#164e63" stroke-width="1" />
+            <text x="16" y="82" class="sub-text" style="fill:#e2e8f0;">Automated Discovery Flows &amp; playlists</text>
+            <rect x="16" y="96" width="232" height="22" class="pill-bg" />
+            <text x="24" y="110" class="mono-text">PUID=1000 · PGID=1000</text>
+            <rect x="16" y="124" width="232" height="22" class="pill-bg" />
+            <text x="24" y="138" class="mono-text">OUT=/data/aurral (_flows · _playlists)</text>
+            <text x="16" y="170" class="sub-text" style="font-size:10px;">Writes FLAC tracks &amp; .m3u files to shared</text>
+            <text x="16" y="185" class="sub-text" style="font-size:10px;">volume for Navidrome auto-ingestion.</text>
+          </g>
+          <rect x="718" y="24" width="298" height="552" class="zone-box" />
+          <text x="736" y="48" class="zone-title">03 · Mesh, Telemetry &amp; Clients</text>
+        <g transform="translate(736, 72)">
+          <rect width="262" height="126" class="card-node" fill="url(#lbGrad)" stroke="var(--listenbrainz, #fb923c)" />
+          <circle cx="22" cy="24" r="5" fill="var(--listenbrainz, #fb923c)" filter="url(#dotGlow)" />
+          <text x="35" y="29" class="title-text" style="fill:var(--listenbrainz, #fdba74); font-size:14.5px;">ListenBrainz</text>
+          <text x="16" y="52" class="sub-text" style="fill:#e2e8f0;">Server-side playback scrobbling</text>
+          <rect x="16" y="66" width="230" height="22" class="pill-bg" />
+          <text x="24" y="80" class="mono-text" style="fill:#fdba74;">API Token configured in Navidrome</text>
+          <text x="16" y="108" class="sub-text" style="font-size:10.5px;">Logs listening history across all clients</text>
+        </g>
+        <g transform="translate(736, 224)">
+          <rect width="262" height="126" class="card-node" fill="url(#tailscaleGrad)" stroke="var(--tailscale, #34d399)" />
+          <circle cx="22" cy="24" r="5" fill="var(--tailscale, #34d399)" filter="url(#dotGlow)" />
+          <text x="35" y="29" class="title-text" style="fill:var(--tailscale, #6ee7b7); font-size:14.5px;">Tailscale Mesh VPN</text>
+          <text x="16" y="52" class="sub-text" style="fill:#e2e8f0;">Zero-trust encrypted WireGuard overlay</text>
+          <rect x="16" y="66" width="230" height="22" class="pill-bg" />
+          <text x="24" y="80" class="mono-text" style="fill:#6ee7b7;">No public WAN ports exposed</text>
+          <text x="16" y="108" class="sub-text" style="font-size:10.5px;">Routes :4533 remotely to mobile/desktop</text>
+        </g>
+          <g transform="translate(736, 412)">
+            <text x="0" y="-10" class="zone-title" style="fill:var(--client, #c084fc);">Subsonic Clients</text>
+            <rect x="0" y="0" width="80" height="142" class="card-node" fill="#1e1b2e" stroke="var(--client, #c084fc)" />
+            <circle cx="40" cy="26" r="14" fill="rgba(192, 132, 252, 0.15)" />
+            <text x="40" y="30" class="mono-text" style="fill:var(--client, #c084fc); text-anchor:middle; font-weight:700;">WEB</text>
+            <text x="40" y="64" class="title-text" style="font-size:12px; text-anchor:middle;">Web UI</text>
+            <text x="40" y="82" class="mono-text" style="fill:#a855f7; text-anchor:middle;">:4533</text>
+            <text x="40" y="106" class="sub-text" style="font-size:9.5px; text-anchor:middle;">Browser</text>
+            <text x="40" y="120" class="sub-text" style="font-size:9.5px; text-anchor:middle;">Player</text>
+            <rect x="91" y="0" width="80" height="142" class="card-node" fill="#1e1b2e" stroke="var(--client, #c084fc)" />
+            <circle cx="131" cy="26" r="14" fill="rgba(192, 132, 252, 0.15)" />
+            <text x="131" y="30" class="mono-text" style="fill:var(--client, #c084fc); text-anchor:middle; font-weight:700;">PC</text>
+            <text x="131" y="64" class="title-text" style="font-size:12px; text-anchor:middle;">Psysonic</text>
+            <text x="131" y="82" class="mono-text" style="fill:#a855f7; text-anchor:middle;">Desktop</text>
+            <text x="131" y="106" class="sub-text" style="font-size:9.5px; text-anchor:middle;">Native</text>
+            <text x="131" y="120" class="sub-text" style="font-size:9.5px; text-anchor:middle;">Client</text>
+            <rect x="182" y="0" width="80" height="142" class="card-node" fill="#1e1b2e" stroke="var(--client, #c084fc)" />
+            <circle cx="222" cy="26" r="14" fill="rgba(192, 132, 252, 0.15)" />
+            <text x="222" y="30" class="mono-text" style="fill:var(--client, #c084fc); text-anchor:middle; font-weight:700;">IOS</text>
+            <text x="222" y="64" class="title-text" style="font-size:12px; text-anchor:middle;">Amcfy</text>
+            <text x="222" y="82" class="mono-text" style="fill:#a855f7; text-anchor:middle;">Mobile</text>
+            <text x="222" y="106" class="sub-text" style="font-size:9.5px; text-anchor:middle;">On-the-go</text>
+            <text x="222" y="120" class="sub-text" style="font-size:9.5px; text-anchor:middle;">FLAC</text>
+          </g>
+          <path d="M 298 155 L 380 155" class="edge edge-accent" />
+          <rect x="322" y="145" width="36" height="18" class="edge-badge-bg" stroke="var(--accent, #38bdf8)" />
+          <text x="340" y="157" class="edge-badge-txt" fill="var(--accent, #38bdf8)">MNT</text>
+          <path d="M 298 292 L 340 292 L 340 215 L 380 215" class="edge edge-accent" />
+          <path d="M 298 425 L 380 425" class="edge edge-accent" />
+          <rect x="322" y="415" width="36" height="18" class="edge-badge-bg" stroke="var(--accent, #38bdf8)" />
+          <text x="340" y="427" class="edge-badge-txt" fill="var(--accent, #38bdf8)">RW</text>
+          <path d="M 298 395 L 352 395 L 352 248 L 380 248" class="edge edge-accent" stroke-dasharray="3 3" />
+          <path d="M 516 344 L 516 290" class="edge edge-sync" />
+          <rect x="478" y="307" width="76" height="18" class="edge-badge-bg" stroke="#94a3b8" />
+          <text x="516" y="319" class="edge-badge-txt" fill="#cbd5e1">.m3u scan</text>
+        <path d="M 648 135 L 732 135" class="edge edge-lb" />
+        <rect x="668" y="125" width="44" height="18" class="edge-badge-bg" stroke="var(--listenbrainz, #fb923c)" />
+        <text x="690" y="137" class="edge-badge-txt" fill="var(--listenbrainz, #fb923c)">scrobble</text>
+        <path d="M 648 225 L 690 225 L 690 287 L 732 287" class="edge edge-tailscale" />
+        <rect x="660" y="246" width="60" height="18" class="edge-badge-bg" stroke="var(--tailscale, #34d399)" />
+        <text x="690" y="258" class="edge-badge-txt" fill="var(--tailscale, #34d399)">:4533</text>
+          <path d="M 867 350 L 867 378" class="edge edge-client" style="marker-end:none;" />
+          <path d="M 776 378 L 958 378" class="edge edge-client" style="marker-end:none;" />
+          <path d="M 776 378 L 776 408" class="edge edge-client" />
+          <path d="M 867 378 L 867 408" class="edge edge-client" />
+          <path d="M 958 378 L 958 408" class="edge edge-client" />
+          <rect x="833" y="354" width="68" height="18" class="edge-badge-bg" stroke="var(--client, #c084fc)" />
+          <text x="867" y="366" class="edge-badge-txt" fill="var(--client, #c084fc)">Subsonic</text>
         </svg>
       </div>
-      <div class="arch-nodes" style="justify-content:center;">
-        <span class="arch-legend"><span class="swatch" style="background:var(--navidrome);"></span> Navidrome container</span>
-        <span class="arch-legend"><span class="swatch" style="background:var(--aurral);"></span> Aurral container</span>
-        <span class="arch-legend"><span class="swatch" style="background:var(--tailscale);"></span> Tailscale / VPN</span>
-        <span class="arch-legend"><span class="swatch" style="background:var(--listenbrainz);"></span> ListenBrainz scrobble</span>
-        <span class="arch-legend"><span class="swatch" style="background:var(--client);"></span> Client apps</span>
-        <span class="arch-legend"><span class="swatch" style="background:var(--accent);"></span> Storage mount</span>
+      <div class="arch-nodes" style="justify-content:center; flex-wrap:wrap; gap:1rem; margin-top:1rem;">
+        <span class="arch-legend"><span class="swatch" style="background:var(--navidrome, #818cf8);"></span> Navidrome container</span>
+        <span class="arch-legend"><span class="swatch" style="background:var(--aurral, #22d3ee);"></span> Aurral container</span>
+        <span class="arch-legend"><span class="swatch" style="background:var(--tailscale, #34d399);"></span> Tailscale / VPN</span>
+        <span class="arch-legend"><span class="swatch" style="background:var(--listenbrainz, #fb923c);"></span> ListenBrainz scrobble</span>
+        <span class="arch-legend"><span class="swatch" style="background:var(--client, #c084fc);"></span> Client apps</span>
+        <span class="arch-legend"><span class="swatch" style="background:var(--accent, #38bdf8);"></span> Storage mount</span>
       </div>
       <p class="callout info" style="margin-top:1rem;"><strong>How data flows:</strong> Host folders <code>C:\Users\OptiPlex_25\Music\library</code> and <code>C:\Users\OptiPlex_25\Music\aurral</code> mount read-write into the containers at <code>/data/library</code> and <code>/data/aurral</code>. Navidrome scans both as separate libraries. Aurral writes discovery tracks and <code>.m3u</code> playlists into <code>/data/aurral</code>, which Navidrome indexes under library id 3. All client playback scrobbles to ListenBrainz through Navidrome over Tailscale.</p>
     </div>
@@ -511,9 +629,248 @@
     </div>
   </section>
 
+  <!-- Step-by-Step Setup -->
+  <section id="setup">
+    <h2><span class="num">07</span>Step-by-Step Setup</h2>
+    <div class="card">
+      <p>Follow these steps to deploy Navidrome + Aurral + Tailscale on your Windows host using Docker Desktop.</p>
+
+      <div class="steps-grid">
+
+        <!-- Step 1 -->
+        <div class="step">
+          <div class="step-header" onclick="toggleStep(this)">
+            <span class="step-number">1</span>
+            <span class="step-title">Install Docker Desktop</span>
+          </div>
+          <div class="step-content">
+            <p>Download and install <a href="https://www.docker.com/products/docker-desktop/" target="_blank">Docker Desktop</a> for Windows. Enable the WSL 2 backend during setup.</p>
+            <pre><code class="cmd"># Verify installation
+docker --version
+docker compose version</code></pre>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step">
+          <div class="step-header" onclick="toggleStep(this)">
+            <span class="step-number">2</span>
+            <span class="step-title">Install Tailscale</span>
+          </div>
+          <div class="step-content">
+            <p>Download and install <a href="https://tailscale.com/download" target="_blank">Tailscale</a> on your Windows host. Sign in and connect to your Tailscale network.</p>
+            <p>Note your Tailscale IP (e.g. <code>100.x.y.z</code>) — this is how you'll reach Navidrome remotely without port forwarding.</p>
+            <div class="callout info"><strong>Why Tailscale:</strong> Creates a private mesh VPN. Stream to Psysonic and Amcfy remotely without exposing ports 4533 or 3001 to the public internet.</div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step">
+          <div class="step-header" onclick="toggleStep(this)">
+            <span class="step-number">3</span>
+            <span class="step-title">Create Folder Structure</span>
+          </div>
+          <div class="step-content">
+            <p>Create the directories on your Windows host:</p>
+            <pre><code class="cmd">mkdir "C:\docker\music-stack"
+mkdir "C:\Users\OptiPlex_25\Music\library"
+mkdir "C:\Users\OptiPlex_25\Music\aurral"
+mkdir "C:\ProgramData\Navidrome"</code></pre>
+            <p>Copy your FLAC music files into <code>C:\Users\OptiPlex_25\Music\library</code>.</p>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="step">
+          <div class="step-header" onclick="toggleStep(this)">
+            <span class="step-number">4</span>
+            <span class="step-title">Create docker-compose.yml</span>
+          </div>
+          <div class="step-content">
+            <p>In <code>C:\docker\music-stack</code>, create <code>docker-compose.yml</code> with the Navidrome and Aurral services. Use the sanitized compose in the <a href="#compose">Docker Compose</a> section.</p>
+            <ul class="checklist">
+              <li>Map <code>C:/ProgramData/Navidrome</code> → <code>/config</code> (Navidrome DB + settings)</li>
+              <li>Map <code>C:/Users/OptiPlex_25/Music/library</code> → <code>/data/library</code> (primary FLAC)</li>
+              <li>Map <code>C:/Users/OptiPlex_25/Music/aurral</code> → <code>/data/aurral</code> (discovery tracks)</li>
+              <li>Set <code>ND_LISTENBRAINZ_ENABLED: "true"</code> and add your ListenBrainz token</li>
+              <li>Set <code>ND_SCANNER_PURGEMISSING: "always"</code></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="step">
+          <div class="step-header" onclick="toggleStep(this)">
+            <span class="step-number">5</span>
+            <span class="step-title">Launch the Stack</span>
+          </div>
+          <div class="step-content">
+            <p>Open PowerShell in <code>C:\docker\music-stack</code> and run:</p>
+            <pre><code class="cmd">docker compose up -d</code></pre>
+            <p>Verify both containers are running:</p>
+            <pre><code class="cmd">docker compose ps</code></pre>
+            <p>Open <a href="http://127.0.0.1:4533" target="_blank">http://127.0.0.1:4533</a> in your browser — you should see the Navidrome setup page.</p>
+          </div>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="step">
+          <div class="step-header" onclick="toggleStep(this)">
+            <span class="step-number">6</span>
+            <span class="step-title">First Navidrome Login &amp; Library Setup</span>
+          </div>
+          <div class="step-content">
+            <ol>
+              <li>Create your admin account (username + password)</li>
+              <li>Go to <strong>Settings → Media Folders</strong></li>
+              <li>Add Library 1: path <code>/data/library</code>, name "Music Library"</li>
+              <li>Add Library 3: path <code>/data/aurral</code>, name "aurral"</li>
+              <li>Save and run a <strong>Full Scan</strong></li>
+            </ol>
+            <p>Expected result: Music Library = 2,072 songs / 56.68 GB FLAC; Aurral = 25 songs.</p>
+          </div>
+        </div>
+
+        <!-- Step 7 -->
+        <div class="step">
+          <div class="step-header" onclick="toggleStep(this)">
+            <span class="step-number">7</span>
+            <span class="step-title">Configure Aurral</span>
+          </div>
+          <div class="step-content">
+            <p>Open <a href="http://127.0.0.1:3001" target="_blank">http://127.0.0.1:3001</a> to access the Aurral web UI.</p>
+            <ul>
+              <li>Create Flows for automated music discovery</li>
+              <li>Aurral downloads recommended tracks (~127 kbps .m4a via yt-dlp)</li>
+              <li>Output written to <code>/data/aurral/_flows/...</code> and <code>/data/aurral/_playlists/Discover.m3u</code></li>
+              <li>Navidrome auto-imports the .m3u playlists (<code>ND_AUTOIMPORTPLAYLISTS=true</code>)</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Step 8 -->
+        <div class="step">
+          <div class="step-header" onclick="toggleStep(this)">
+            <span class="step-number">8</span>
+            <span class="step-title">Connect Your Clients</span>
+          </div>
+          <div class="step-content">
+            <p>All clients use the Subsonic API. Enter your Navidrome server URL and credentials:</p>
+            <table>
+              <thead><tr><th>Client</th><th>Server URL</th><th>Notes</th></tr></thead>
+              <tbody>
+                <tr><td>Navidrome Web UI</td><td><code>http://127.0.0.1:4533</code></td><td>Built-in, no setup needed</td></tr>
+                <tr><td>Psysonic (Desktop)</td><td><code>http://[TAILSCALE-IP]:4533</code></td><td>Use Tailscale IP for remote access</td></tr>
+                <tr><td>Amcfy (Mobile)</td><td><code>http://[TAILSCALE-IP]:4533</code></td><td>Use Tailscale IP for remote access</td></tr>
+              </tbody>
+            </table>
+            <div class="callout info"><strong>Scrobbling:</strong> ListenBrainz is configured server-side in Navidrome (<code>ND_LISTENBRAINZ_ENABLED: "true"</code>). All plays from any client scrobble automatically — no per-client setup needed.</div>
+          </div>
+        </div>
+
+        <!-- Step 9 -->
+        <div class="step">
+          <div class="step-header" onclick="toggleStep(this)">
+            <span class="step-number">9</span>
+            <span class="step-title">Verify Remote Access &amp; Scrobbling</span>
+          </div>
+          <div class="step-content">
+            <ul class="checklist">
+              <li>Play a track via Navidrome Web UI locally</li>
+              <li>Play a track via Psysonic over Tailscale (remote)</li>
+              <li>Play a track via Amcfy over Tailscale (remote)</li>
+              <li>Check ListenBrainz dashboard — all plays should appear</li>
+              <li>Confirm Aurral discovery tracks appear in the "aurral" library (25 songs)</li>
+            </ul>
+            <div class="callout warn"><strong>Security:</strong> Never port-forward 4533 or 3001. Use Tailscale for all remote access.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- BlueCaster LDAC Bluetooth Audio -->
+  <section id="bluecaster">
+    <h2><span class="num">06</span>High-Quality LDAC Bluetooth Audio (BlueCaster)</h2>
+    <div class="card">
+      <p>Windows 10 and 11 do not support Sony's LDAC codec natively, capping standard Bluetooth audio at lossy AAC or SBC (256–328 kbps). <strong>BlueCaster</strong> — a free, open-source Windows Bluetooth audio stack — lets you stream up to 24-bit / 96 kHz at 990 kbps directly to LDAC-capable earbuds or headphones (e.g., QCY MeloBuds Pro, Sony WH/WF series, Soundcore, EarFun).</p>
+
+      <div class="callout danger"><strong>Important trade-off:</strong> BlueCaster replaces the standard Windows Bluetooth driver with a WinUSB driver so it can control the Bluetooth radio directly. While WinUSB is active on your internal Bluetooth chip, Windows will not see Bluetooth mice, keyboards, or file transfers until you switch the driver back — unless you use a dedicated secondary USB Bluetooth dongle for BlueCaster.</div>
+
+      <h3>Prerequisites</h3>
+      <ul class="checklist">
+        <li>Administrator access on Windows 10 or Windows 11</li>
+        <li>LDAC-compatible earbuds/headphones (LDAC enabled in their companion mobile app; Multipoint / Dual Connection turned off)</li>
+        <li>BlueCaster latest Windows release from <a href="https://github.com/SeiyaFunaokaJP/BlueCaster/releases" target="_blank">github.com/SeiyaFunaokaJP/BlueCaster/releases</a></li>
+      </ul>
+
+      <h3>Step 1: Prepare Your Earbuds</h3>
+      <ol>
+        <li>Connect your earbuds to your smartphone and open their companion app (e.g., QCY, Sony Sound Connect, Soundcore).</li>
+        <li>Enable LDAC (Hi-Res Audio mode).</li>
+        <li>Disable Dual Connection / Multipoint so the earbuds dedicate full bandwidth to your PC.</li>
+        <li>Disconnect the earbuds from your phone's Bluetooth menu.</li>
+      </ol>
+
+      <h3>Step 2: Check Your PC's Bluetooth Chipset</h3>
+      <p>Before replacing your Windows driver, identify your Bluetooth chip so you can download the correct firmware if needed:</p>
+      <ol>
+        <li>Press Win + X and open Device Manager.</li>
+        <li>Expand Bluetooth and note your adapter name (e.g., Intel(R) Wireless Bluetooth(R) or Realtek Bluetooth Adapter).</li>
+        <li>Right-click the adapter &gt; Properties &gt; Details tab &gt; select Hardware Ids, and note the VID and PID (e.g., USB\VID_8087&PID_0026 is Intel AX201).</li>
+      </ol>
+
+      <h3>Step 3: Install BlueCaster &amp; Bind the WinUSB Driver</h3>
+      <ol>
+        <li>Download the latest BlueCaster release from <a href="https://github.com/SeiyaFunaokaJP/BlueCaster/releases" target="_blank">github.com/SeiyaFunaokaJP/BlueCaster/releases</a>.</li>
+        <li>Download the <code>win64.exe</code> installer.</li>
+        <li>Run the installer and install BlueCaster normally.</li>
+        <li>During installation, choose the installer preset to install the WinUSB driver for your Bluetooth adapter.</li>
+        <li>Verify in Device Manager that your Bluetooth adapter now appears as WinUsb Device under Universal Serial Bus devices.</li>
+      </ol>
+
+      <h3>Step 4: Add Bluetooth Firmware (Intel &amp; Some Realtek Chips)</h3>
+      <p>Because BlueCaster bypasses Windows' built-in driver, Intel and certain Realtek chips require raw firmware files to boot:</p>
+      <ol>
+        <li>Check BlueCaster's GitHub README firmware table to match your VID:PID (e.g., Intel 8087:0026 uses ibt-19-0-4.sfi and ibt-19-0-4.ddc).</li>
+        <li>Download the matching .sfi and .ddc (or .bin) files from the official linux-firmware repository.</li>
+        <li>Place both files in BlueCaster's firmware directory: <code>C:\Users\&lt;YourUsername&gt;\AppData\Roaming\BlueCaster\firmware\</code></li>
+      </ol>
+
+      <h3>Step 5: Pair and Stream in LDAC</h3>
+      <ol>
+        <li>Put your earbuds into pairing mode.</li>
+        <li>Open BlueCaster, scan for devices and select your earbuds.</li>
+        <li>Open the audio/codec settings and select:</li>
+      </ol>
+      <ul>
+        <li><strong>Codec:</strong> LDAC</li>
+        <li><strong>Quality:</strong> High (990 kbps) — drop to 660 kbps or ABR if you hear dropouts</li>
+        <li><strong>Bit Depth / Sample Rate:</strong> 24-bit / 96 kHz (or 44.1 kHz to match standard CD-quality FLACs without resampling)</li>
+      </ul>
+      <p>Play a track on your PC — BlueCaster captures system audio via WASAPI loopback and streams it over LDAC.</p>
+
+      <h3>Troubleshooting: "Intel firmware download failed: no answer from the controller"</h3>
+      <p>On Intel Bluetooth controllers (e.g., VID_8087&PID_0026), a normal restart or Fast Startup shutdown leaves standby power on the M.2 card, so its bootloader gets stuck and BlueCaster fails during Secure Send firmware upload.</p>
+      <ul>
+        <li><strong>Disable Windows Fast Startup:</strong> Control Panel &gt; Power Options &gt; Choose what the power buttons do &gt; Change settings that are currently unavailable &gt; uncheck Turn on fast startup.</li>
+        <li><strong>Disable USB Selective Suspend:</strong> Device Manager &gt; right-click WinUsb Device &gt; Properties &gt; Power Management &gt; uncheck Allow the computer to turn off this device to save power.</li>
+        <li><strong>Full unplugged power drain:</strong> Shut down Windows completely (not Restart), unplug charger and all USB devices, hold the Power button for 20 seconds, then turn the PC back on and run BlueCaster as Administrator.</li>
+      </ul>
+
+      <h3>Revert to Standard Windows Bluetooth</h3>
+      <p>To stop using BlueCaster and restore normal Windows Bluetooth (mouse, keyboard, native pairing):</p>
+      <ol>
+        <li>Open Device Manager, expand Universal Serial Bus devices, right-click WinUsb Device, and click Uninstall device (check Delete the driver software if prompted).</li>
+        <li>Run your PC manufacturer's official Bluetooth driver installer (Intel / Realtek / MediaTek), or click Action &gt; Scan for hardware changes in Device Manager.</li>
+      </ol>
+    </div>
+  </section>
+
   <!-- Troubleshooting Playbook -->
   <section id="playbook">
-    <h2><span class="num">06</span>Troubleshooting &amp; Maintenance Playbook</h2>
+    <h2><span class="num">08</span>Troubleshooting &amp; Maintenance Playbook</h2>
     <div class="card">
       <div class="tabs">
         <button class="tab active" data-panel="panel-sqlite">SQLite library_id cleanup</button>
@@ -645,6 +1002,19 @@ docker compose down</code></pre>
     scrollBtn.classList.toggle('show', window.scrollY > 300);
   });
   scrollBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  // Toggle step cards
+  function toggleStep(header) {
+    const step = header.parentElement;
+    const content = step.querySelector('.step-content');
+    const isOpen = step.classList.contains('open');
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('open'));
+    document.querySelectorAll('.step-content').forEach(c => c.classList.remove('open'));
+    if (!isOpen) {
+      step.classList.add('open');
+      content.classList.add('open');
+    }
+  }
 </script>
 </body>
 </html>
